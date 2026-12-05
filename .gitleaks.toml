@@ -1,7 +1,7 @@
 # gitleaks config: the default rules plus connection strings with a password.
-# The default rules don't catch a database URL like
-# postgresql://user:<real password>@host/db, which is the secret most likely
-# to end up in .env.example or a doc by mistake.
+# The default rules don't catch a database URL that has the password written
+# into it (scheme, user, colon, password, at-sign, host), which is the secret
+# most likely to end up in .env.example or a doc by mistake.
 title = "gitleaks config"
 
 [extend]

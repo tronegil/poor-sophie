@@ -291,6 +291,7 @@ export default {
       replacePlaceholder: 'Search for a new place for {{what}}',
       change: 'Change {{what}}',
       remove: 'Remove {{what}}',
+      position: '{{lat}} N {{lon}} E',
     },
     window: {
       title: 'Best departure in the next 48 hours',

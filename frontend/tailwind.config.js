@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 // Colours, fonts and radii mirror design/tokens.json (the sea-chart design system).
-// Colour values are CSS variables defined per theme (Dag/Natt) in src/theme.css.
+// Colour values are CSS variables defined per theme (light/dark) in src/theme.css.
 // `ocean` and `slate` are remapped onto that palette so existing utility classes
 // pick up the new look; new code should prefer the named tokens.
 export default {
@@ -24,7 +24,7 @@ export default {
           bucket: '#c2410c',
           ashore: '#8f1d2c',
         },
-        // Navy ramp: 100 = shallow, 600 = deep, 700 = ink. Flips direction in Natt.
+        // Navy ramp: 100 = shallow, 600 = deep, 700 = ink. Flips direction in the dark theme.
         ocean: {
           50: 'rgb(var(--c-ocean-50) / <alpha-value>)',
           100: 'rgb(var(--c-ocean-100) / <alpha-value>)',
@@ -37,7 +37,7 @@ export default {
           800: 'rgb(var(--c-ocean-800) / <alpha-value>)',
           900: 'rgb(var(--c-ocean-900) / <alpha-value>)',
         },
-        // Cool greys biased toward ink. 50 = paper, 200 = line, 600 = ink-muted, 800 = ink. Flips in Natt.
+        // Cool greys biased toward ink. 50 = paper, 200 = line, 600 = ink-muted, 800 = ink. Flips in the dark theme.
         slate: {
           50: 'rgb(var(--c-slate-50) / <alpha-value>)',
           100: 'rgb(var(--c-slate-100) / <alpha-value>)',

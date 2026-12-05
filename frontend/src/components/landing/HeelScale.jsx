@@ -3,7 +3,7 @@ import { bandColor, BAND_HEEL } from '../passage/bands';
 import { useFormat } from '../../i18n/format';
 
 // Each band's name sits on its own waterline, heeled by BAND_HEEL (level at
-// Blikkstille, eight degrees at Bli på land, all the same way so each line
+// flat calm, eight degrees at stay ashore, all the same way so each line
 // falls away from the one above). Hovering a line rolls it around that heel.
 
 /**

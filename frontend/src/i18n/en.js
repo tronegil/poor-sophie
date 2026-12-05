@@ -151,6 +151,9 @@ export default {
       disable: 'Disable',
       enable: 'Enable',
       remove: 'Remove',
+      confirmRemove: 'Remove this task?',
+      noneThisSeason: 'No tasks for this season',
+      disabledCount: '{{n}} disabled tasks',
     },
     summary: {
       title: 'Cost Summary',

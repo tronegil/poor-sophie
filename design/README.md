@@ -1,91 +1,91 @@
-# Poor Sophie — designsystem
+# Poor Sophie — design system
 
-> **Status: i bruk.** Tatt i bruk i `frontend/`, med både Dag og Natt. Levende versjon med fargeprøver, typografi og komponent-forhåndsvisninger: [Poor Sophie designsystem](https://claude.ai/artifact/GSZFJftFCbBkGjb8DDmdr8).
+> **Status: in use.** Applied in `frontend/`, with both the light and the dark theme. Live version with colour swatches, typography and component previews: [Poor Sophie design system](https://claude.ai/artifact/GSZFJftFCbBkGjb8DDmdr8).
 >
-> Filer her: `tokens.json` (farger for Dag/Natt, typografi, avstand, radius, skygge), `components/bundle.css` (komponentklasser `ps-*`), og én mappe per komponent med `README.md` og `preview.html`. Forhåndsvisningene forventer CSS-variablene fra `tokens.json` (`--paper`, `--ink`, `--magenta`, `--font-display` …).
+> Files here: `tokens.json` (colours for light/dark, typography, spacing, radius, shadow), `components/bundle.css` (component classes `ps-*`), and one folder per component with `README.md` and `preview.html`. The previews expect the CSS variables from `tokens.json` (`--paper`, `--ink`, `--magenta`, `--font-display` …).
 
-Poor Sophie ser ut som et sjøkart: kjølig kartpapir, dypt navy vann, sandgult land og én kartmagenta aksent, slik sjøkartet bruker magenta for fyr og merker. Kvalmeindeksen er det eneste stedet appen får sterke farger, og der betyr fargene noe.
+Poor Sophie looks like a nautical chart: cool chart paper, deep navy water, sandy yellow land and a single chart-magenta accent, the way a chart uses magenta for lights and marks. The seasickness index is the only place the app uses strong colour, and there the colours mean something.
 
-## Innhold og tone
+## Content and tone
 
-- Skriv som en erfaren skipper som snakker til mannskapet: direkte, litt tørr humor, aldri dramatisk. Båndtekstene er tonen: «Kaffen blir i koppen.» «Det finnes alltid en i morgen.»
-- Du-form. Norsk først, engelsk som oversettelse; samme poeng på begge språk, ikke ordrett.
-- Setningsstor bokstav i titler og knapper: «Mine båter», «Legg til båt», ikke «Legg Til Båt».
-- Knapper er verb som sier hva som skjer: «Beregn», «Lagre», «Kopier offentlig lenke». Bekreftelsen gjentar verbet: «Lenke kopiert!».
-- Tall med norsk desimalkomma og enheter sjøfolk bruker: «5,5 kn», «Hs 1,4 m», «Tp 6,2 s», «LOA 10,5 m».
-- Vær ærlig om usikkerhet: indeksen er «et anslag, ikke et løfte».
-- Ingen emoji i grensesnittet. ⛵ og 🤢 erstattes av ordmerket og kartflater.
+- Write like an experienced skipper talking to the crew: direct, a little dry humour, never dramatic. The band lines set the tone: «Kaffen blir i koppen.» («The coffee stays in the cup.») «Det finnes alltid en i morgen.» («There's always tomorrow.»)
+- Address the user as "you" (Norwegian «du»). Product copy is Norwegian-first, with English as the translation: the same point in both languages, not word for word.
+- Sentence case in titles and buttons: «Mine båter», «Legg til båt», not «Legg Til Båt» (in English: "My boats", "Add boat").
+- Buttons are verbs that say what happens: «Beregn», «Lagre», «Kopier offentlig lenke» (Calculate, Save, Copy public link). The confirmation repeats the verb: «Lenke kopiert!» (Link copied!).
+- Numbers use the locale's decimal separator (a comma in Norwegian) and the units sailors use: «5,5 kn», «Hs 1,4 m», «Tp 6,2 s», «LOA 10,5 m».
+- Be honest about uncertainty: the index is «et anslag, ikke et løfte» ("an estimate, not a promise").
+- No emoji in the interface. ⛵ and 🤢 are replaced by the wordmark and chart surfaces.
 
-## Farger
+## Colour
 
-- Sidebakgrunn `paper`, kort og paneler `surface`, tekst `ink`, sekundærtekst `ink-muted`.
-- `deep` er dypt vann: navigasjonslinja, forsidens hero og primærknappen. Tekst på den er `on-deep`.
-- `shallow` og `land` er kartflater. Bruk `shallow` til rolige markeringer (valgt rad, info-boks) og `land` bare i illustrasjoner, coveret og tomme bildefelt. Aldri `land` som sidebakgrunn.
-- `magenta` er systemets eneste aksent: ruten i kartet, lenker, fokusring, aktiv fane og «Offentlig». Maks én magenta flate per skjerm; resten er strek og tekst.
-- De fem båndfargene (`band-flat` … `band-ashore`) brukes bare om kvalmescoren. De blir mørkere jo verre det er, så de leses også i gråtoner. Tekst på dem: `ink-on-band-light` på de tre lyse, `ink-on-band-dark` på de to mørke. Vis alltid båndnavnet ved siden av fargen.
-- Semantisk farge og aksent blandes ikke: en feilmelding bruker `band-ashore`, aldri `magenta`.
-- To temaer, Dag og Natt. Natt er for nattseiling og kveldsplanlegging; magenta lysner til `#f06bb5` der og får mørk tekst (`on-magenta`).
+- Page background `paper`, cards and panels `surface`, text `ink`, secondary text `ink-muted`.
+- `deep` is deep water: the navigation bar, the landing page hero and the primary button. Text on it is `on-deep`.
+- `shallow` and `land` are chart surfaces. Use `shallow` for quiet highlights (selected row, info box) and `land` only in illustrations, the cover and empty image slots. Never `land` as a page background.
+- `magenta` is the system's only accent: the route on the map, links, the focus ring, the active tab and "Public". At most one magenta surface per screen; the rest is strokes and text.
+- The five band colours (`band-flat` … `band-ashore`) are used only for the seasickness score. They get darker the worse it is, so they also read in greyscale. Text on them: `ink-on-band-light` on the three light ones, `ink-on-band-dark` on the two dark ones. Always show the band name next to the colour.
+- Semantic colour and accent don't mix: an error message uses `band-ashore`, never `magenta`.
+- Two themes, light and dark (labelled «Dag» and «Natt» in the Norwegian UI). Dark is for night sailing and evening planning; there magenta lightens to `#f06bb5` and takes dark text (`on-magenta`).
 
-## Typografi
+## Typography
 
-- Tre familier: `display` (Bricolage Grotesque) for titler og scoren, `body` (Hanken Grotesk) for tekst, `mono` (IBM Plex Mono) for etiketter og måledata.
-- `score` (72px) brukes til ett tall per skjerm: kvalmescoren. `hero` bare på forsiden, 36px på mobil.
-- Sidetitler `h1`, seksjoner `h2`, korttitler og båtnavn `h3`, brødtekst `body`, hjelpetekst `small`.
-- Etiketter over felt og øyenbryn bruker `label`: mono, versaler, 0,08em sperring, `ink-muted`.
-- Alle måleverdier (bølgehøyde, periode, fart, tider, koordinater) står i `data` med tabulære tall.
-- Overskrifter får `text-wrap: balance`; brødtekst holdes rundt 65 tegn bred.
+- Three families: `display` (Bricolage Grotesque) for titles and the score, `body` (Hanken Grotesk) for text, `mono` (IBM Plex Mono) for labels and measurements.
+- `score` (72px) is for one number per screen: the seasickness score. `hero` only on the landing page, 36px on mobile.
+- Page titles `h1`, sections `h2`, card titles and boat names `h3`, body text `body`, help text `small`.
+- Field labels and eyebrows use `label`: mono, upper case, 0.08em letter spacing, `ink-muted`.
+- All measured values (wave height, period, speed, times, coordinates) are set in `data` with tabular figures.
+- Headings get `text-wrap: balance`; body text is kept around 65 characters wide.
 
-## Avstand, form og flater
+## Spacing, shape and surfaces
 
-- Avstandsskala `space-1` (4px) til `space-16` (64px). Minst `space-4` sidemarg på mobil. `space-12` mellom seksjoner i appen, `space-16` på forsiden.
-- Radius: `radius-sm` for felt og chips, `radius-md` for knapper og kort, `radius-lg` for det ene store panelet (passasjeplanleggeren / resultatet), `radius-pill` for scoremerket og språkvelgeren.
-- Skiller lages med `line`-hårlinjer, ikke skygger. `shadow-panel` brukes bare på panelet som ligger over forsidens hero.
-- Kortene i en rad har samme høyde og samme indre polstring (`space-4`).
+- Spacing scale `space-1` (4px) to `space-16` (64px). At least `space-4` page margin on mobile. `space-12` between sections in the app, `space-16` on the landing page.
+- Radius: `radius-sm` for fields and chips, `radius-md` for buttons and cards, `radius-lg` for the one large panel (the passage planner / the result), `radius-pill` for the score badge and the language switcher.
+- Dividers are `line` hairlines, not shadows. `shadow-panel` is used only on the panel that sits over the landing page hero.
+- Cards in a row have the same height and the same inner padding (`space-4`).
 
-## Kartet
+## The map
 
-- Ruten tegnes i `magenta`, 3px, med veipunkter som hvite sirkler med `magenta`-kant og mono-tall.
-- Kartrammen er `surface` med `line`-kant og `radius-md`.
-- Fargelegging av ruten etter score bruker båndfargene, aldri magenta.
-- I Natt blir kartflisene invertert til et nattkart (`--map-tiles-filter` i `theme.css`), og zoomknapper og kildehenvisning følger temaet. Ruten og markørene beholder fargene sine.
+- The route is drawn in `magenta`, 3px, with waypoints as white circles with a `magenta` border and mono numerals.
+- The map frame is `surface` with a `line` border and `radius-md`.
+- Colouring the route by score uses the band colours, never magenta.
+- In the dark theme the map tiles are inverted into a night chart (`--map-tiles-filter` in `theme.css`), and the zoom buttons and attribution follow the theme. The route and markers keep their colours.
 
-## Tilstander
+## States
 
-- Fokus: alltid en solid 2px `magenta`-ring (minst 3:1 mot både `paper`, `surface` og `deep`).
-- Hover på sekundære flater: bakgrunn til `shallow`. Hover på kort: kanten mørkner til `ink-muted`.
-- Deaktivert: 45 % opasitet og `not-allowed`-peker. Under arbeid: verbet med «…» («Beregner…»).
-- Bevegelse: korte overganger (150 ms) på farge og kant. Respekter `prefers-reduced-motion`.
+- Focus: always a solid 2px `magenta` ring (at least 3:1 against `paper`, `surface` and `deep`).
+- Hover on secondary surfaces: background to `shallow`. Hover on cards: the border darkens to `ink-muted`.
+- Disabled: 45 % opacity and a `not-allowed` cursor. Working: the verb with «…» («Beregner…», "Calculating…").
+- Motion: short transitions (150 ms) on colour and border. Respect `prefers-reduced-motion`.
 
-## Ikoner
+## Icons
 
-- Ingen emoji. Bruk en enkel strekikon-familie (Lucide, 1,75px strek) i `ink-muted`, eller i `on-deep` på `deep`.
-- Ordmerket er navnet i `display` med en `magenta`-prikk: et fyr på kartet. Ingen tegnet logo finnes ennå.
+- No emoji. Use a simple stroke icon family (Lucide, 1.75px stroke) in `ink-muted`, or in `on-deep` on `deep`.
+- The wordmark is the name in `display` with a `magenta` dot: a light on the chart. There is no drawn logo yet.
 
-## Forsiden
+## The landing page
 
-Forsiden (Kvalmeindeks) bruker fargene her, men har egen typografi og layout, scopet under `.kv` i `frontend/src/pages/landing.css`:
+The landing page (the seasickness index, «Kvalmeindeks») uses the colours here but has its own typography and layout, scoped under `.kv` in `frontend/src/pages/landing.css`:
 
-- Én familie: Schibsted Grotesk, fra titler til tall. Etiketter i vanlig setningsstor skrift, ikke mono-versaler. Tall med proporsjonale sifre (de tabulære gir kommaet et helt siffers bredde).
-- Heroen er skalaen (`components/landing/HeelScale.jsx`): båndnavnene stort, hvert på en vannlinje i båndfargen, som krenger mer jo verre båndet er (0° til 8°, alle samme vei så linjene ikke krysser). På smale skjermer krenger navn, linje og beskrivelse sammen; på brede står beskrivelsen i vater i egen kolonne.
-- Hover ruller en linje rundt krengningen, med større utslag og kortere periode jo verre båndet er. Ellers står alt stille. `prefers-reduced-motion` slår av begge deler.
-- Beregnet tur vises som en magenta bøye på linja til båndet sitt. Magenta fordi det er rutens farge i kartet.
-- Ingen navy hero-flate, ingen skygge på planleggeren, ingen ikonkort. Tekstseksjonene er avsnitt i to kolonner.
+- One family: Schibsted Grotesk, from titles to numbers. Labels in ordinary sentence case, not mono upper case. Numbers with proportional figures (tabular ones give the decimal comma a full digit's width).
+- The hero is the scale (`components/landing/HeelScale.jsx`): the band names large, each on a waterline in the band colour, heeling more the worse the band is (0° to 8°, all the same way so the lines don't cross). On narrow screens the name, line and description heel together; on wide screens the description stands level in its own column.
+- Hover rolls a line around its heel, with a larger swing and a shorter period the worse the band is. Otherwise everything stands still. `prefers-reduced-motion` turns both off.
+- A calculated passage is shown as a magenta buoy on its band's line. Magenta because it is the route's colour on the map.
+- No navy hero surface, no shadow on the planner, no icon cards. The text sections are paragraphs in two columns.
 
-## Resultatet
+## The result
 
-Gjelder både forsiden og båtsiden (`components/passage/PassageResults.jsx`):
+Applies to both the landing page and the boat page (`components/passage/PassageResults.jsx`):
 
-- Svaret først, satt som én linje fra skalaen: score og båndnavn på en vannlinje i båndfargen, krenget like mye som båndet (`.verdict` i `index.css`, vinkel fra `BAND_HEEL`). Under: båndets enlinjer, så verste time og tidevann som vanlige setninger.
-- Ingen kort. Resten er seksjoner skilt med `line`-hårlinjer, overskrift til venstre på brede skjermer (`ResultSection`). Rekkefølge: mannskapet, beste avgang, hva som drar opp, langs ruten.
-- Tabellen time for time ligger bak «Vis time for time». Stripa langs ruten viser det samme i grove trekk.
+- The answer first, set as one line from the scale: score and band name on a waterline in the band colour, heeled as much as the band (`.verdict` in `index.css`, angle from `BAND_HEEL`). Below it: the band's one-liner, then the worst hour and the tide as plain sentences.
+- No cards. The rest is sections divided by `line` hairlines, with the heading on the left on wide screens (`ResultSection`). Order: the crew, best departure, what drives the score, along the route.
+- The hour-by-hour table sits behind «Vis time for time» ("Show hour by hour"). The strip along the route shows the same thing roughly.
 
-## I koden
+## In the code
 
-- Fargene ligger som CSS-variabler per tema i `frontend/src/theme.css` (Dag på `:root`, Natt via `prefers-color-scheme: dark` eller `data-theme="dark"`). Temavalget (Som enheten / Dag / Natt) lagres i `localStorage` (`theme`) via `src/theme.js`, settes før første tegning i `index.html`, og velges i Innstillinger og på forsiden (`components/brand/ThemePicker`).
-- Tokenene speiles i `frontend/tailwind.config.js`, som leser variablene: `paper`, `surface`, `shallow`, `land`, `line`, `ink`/`ink-muted`, `deep`/`deep-on`, `magenta`, `band-*`, og fontene `font-display`, `font-sans`, `font-mono`. `ocean` og `slate` er lagt om til samme palett, så eldre klasser følger med.
-- `frontend/src/index.css` har `.label-mono` (etiketter) og `.data` (måleverdier), og setter `h1`/`h2` i display-fonten og magenta fokusring.
-- Båndfargene og tekstfarge på bånd ligger i `components/passage/bands.js` (`bandColor`, `bandInk`).
-- Fontfamiliene er variabler (`--font-sans`, `--font-display`, `--font-mono` i `theme.css`), som `tailwind.config.js` leser. Forsiden bytter dem i `.kv`.
-- Merkevarebiter i `components/brand/`: `Wordmark` (navn + magenta prikk), `ChartTile` (kartutsnitt for båter uten bilde), `Isobaths` (dybdekurver på navy flater).
-- Ikoner: `lucide-react`, 1,75 strek.
-- Endrer du en farge i `tokens.json`, oppdater `theme.css` (og `bands.js` for båndene).
+- The colours are CSS variables per theme in `frontend/src/theme.css` (light on `:root`, dark via `prefers-color-scheme: dark` or `data-theme="dark"`). The theme choice (system / light / dark) is saved in `localStorage` (`theme`) by `src/theme.js`, applied before first paint in `index.html`, and chosen in Settings and on the landing page (`components/brand/ThemePicker`).
+- The tokens are mirrored in `frontend/tailwind.config.js`, which reads the variables: `paper`, `surface`, `shallow`, `land`, `line`, `ink`/`ink-muted`, `deep`/`deep-on`, `magenta`, `band-*`, and the fonts `font-display`, `font-sans`, `font-mono`. `ocean` and `slate` are remapped to the same palette, so older classes follow along.
+- `frontend/src/index.css` has `.label-mono` (labels) and `.data` (measured values), and sets `h1`/`h2` in the display font and the magenta focus ring.
+- The band colours and the text colour on bands are in `components/passage/bands.js` (`bandColor`, `bandInk`).
+- The font families are variables (`--font-sans`, `--font-display`, `--font-mono` in `theme.css`), which `tailwind.config.js` reads. The landing page swaps them in `.kv`.
+- Brand pieces in `components/brand/`: `Wordmark` (name + magenta dot), `ChartTile` (chart excerpt for boats without a photo), `Isobaths` (depth contours on navy surfaces).
+- Icons: `lucide-react`, 1.75 stroke.
+- If you change a colour in `tokens.json`, update `theme.css` (and `bands.js` for the bands).

@@ -1,4 +1,4 @@
-// Dag/Natt theme. 'system' follows the OS; 'light'/'dark' pin it by setting
+// Light/dark theme (Dag/Natt in the Norwegian UI). 'system' follows the OS; 'light'/'dark' pin it by setting
 // data-theme on <html> (the colour variables live in theme.css). index.html
 // applies the stored choice before first paint to avoid a flash.
 const KEY = 'theme';

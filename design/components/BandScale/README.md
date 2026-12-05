@@ -1,9 +1,9 @@
 # BandScale
 
-Skalaen fra 0 til 10 med alle fem bånd, slik forsiden forklarer «Hva tallene betyr».
+The scale from 0 to 10 with all five bands, as the landing page explains it in «Hva tallene betyr» ("What the numbers mean").
 
-- En flat liste med `line`-skillelinjer, ikke et kort med skygge.
-- Hver rad: intervall-chip i båndfargen (mono), båndnavn i halvfet, båndets setning i `ink-muted`.
-- På smal skjerm faller setningen under navnet.
+- A flat list with `line` dividers, not a card with a shadow.
+- Each row: a range chip in the band colour (mono), the band name in semibold, the band's sentence in `ink-muted`.
+- On a narrow screen the sentence drops below the name.
 
-Forbrukeren gir: de fem båndene med intervall, navn og setning (fra `landing.bands`).
+The consumer provides: the five bands with range, name and sentence (from `landing.bands`).

@@ -151,6 +151,9 @@ export default {
       disable: 'Deaktiver',
       enable: 'Aktiver',
       remove: 'Fjern',
+      confirmRemove: 'Fjerne denne oppgaven?',
+      noneThisSeason: 'Ingen oppgaver denne sesongen',
+      disabledCount: '{{n}} deaktiverte oppgaver',
     },
     summary: {
       title: 'Kostnadsoversikt',

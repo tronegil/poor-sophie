@@ -1,9 +1,9 @@
 import { BOAT_PRESETS, CUSTOM_ID } from './boatPresets';
 import { isCrew, DEFAULT_CREW } from './crew';
 
-// A shared trip lives in the landing page's query string, so anyone can open
+// A shared trip lives in the index page's query string, so anyone can open
 // it without an account:
-//   /?r=59.0123,5.6789;59.1,5.8&t=2026-10-03T06:00:00.000Z&s=5.5&b=bavaria32
+//   /kvalmeindeks?r=59.0123,5.6789;59.1,5.8&t=2026-10-03T06:00:00.000Z&s=5.5&b=bavaria32
 // A boat that isn't a preset carries its hull data instead of `b`:
 //   …&b=custom&loa=10.4&disp=5200&hull=monohull&keel=long&n=Poor%20Sophie
 // and a crew other than the default adds `c=seasoned` or `c=novice`.
@@ -44,7 +44,7 @@ export function buildShareUrl({ waypoints, departure, speed, boat, crew }, origi
   }
   if (crew && crew !== DEFAULT_CREW && isCrew(crew)) q.set('c', crew);
   // Commas and semicolons are safe in a query and keep the route readable.
-  return `${origin}/?${q.toString().replace(/%2C/g, ',').replace(/%3B/g, ';').replace(/%3A/g, ':')}`;
+  return `${origin}/kvalmeindeks?${q.toString().replace(/%2C/g, ',').replace(/%3B/g, ';').replace(/%3A/g, ':')}`;
 }
 
 /**

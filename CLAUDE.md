@@ -2,6 +2,18 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Working rules
+
+- **The issue is the spec.** When working from an issue, its acceptance
+  criteria are the checklist: every box must be met and verified before the
+  PR. If a criterion is unclear or impossible, ask on the issue instead of
+  guessing. Stay inside "Out of scope".
+- Before opening a PR: `npm test --prefix backend`, then run the QA agent
+  (`toolkit:qa`, from the toolkit plugin) with the issue number and the
+  branch. Fix what it finds and run it again until it reports PASS, or explain
+  in the PR why a criterion could not be verified. Put its report in the PR
+  description.
+
 ## Commands
 
 ```bash

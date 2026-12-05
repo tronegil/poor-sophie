@@ -3,7 +3,7 @@
   "short_name": "Kvalmeindeks",
   "description": "Hvor sjøsyk blir du på turen? Sjøsyke-indeks for norskekysten, tilpasset båten din.",
   "lang": "no",
-  "start_url": "/?source=app",
+  "start_url": "/kvalmeindeks?source=app",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f6f8f7",

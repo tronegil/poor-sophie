@@ -63,7 +63,7 @@ Poor Sophie looks like a nautical chart: cool chart paper, deep navy water, sand
 
 ## The landing page
 
-The landing page (the seasickness index, «Kvalmeindeks») uses the colours here but has its own typography and layout, scoped under `.kv` in `frontend/src/pages/landing.css`:
+The front page at `/` (`pages/Home.jsx`) presents the app in this design system: a `deep` hero with `Isobaths` and the `Wordmark`, features as a list divided by `line` hairlines, no cards. The landing page for the seasickness index («Kvalmeindeks», at `/kvalmeindeks`) uses the colours here but has its own typography and layout, scoped under `.kv` in `frontend/src/pages/landing.css`:
 
 - One family: Schibsted Grotesk, from titles to numbers. Labels in ordinary sentence case, not mono upper case. Numbers with proportional figures (tabular ones give the decimal comma a full digit's width).
 - The hero is the scale (`components/landing/HeelScale.jsx`): the band names large, each on a waterline in the band colour, heeling more the worse the band is (0° to 8°, all the same way so the lines don't cross). On narrow screens the name, line and description heel together; on wide screens the description stands level in its own column.

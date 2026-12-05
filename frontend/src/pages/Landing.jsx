@@ -66,7 +66,7 @@ function takeSharedTrip() {
 
 const smooth = () => (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
 
-// Public front page: the seasickness index for anyone, no account needed.
+// The seasickness index at /kvalmeindeks, for anyone, no account needed.
 export default function Landing() {
   const { t, i18n } = useTranslation();
   const [shared] = useState(takeSharedTrip);
@@ -106,7 +106,7 @@ export default function Landing() {
   return (
     <div className="kv">
       <header className="kv-wrap flex items-center justify-between gap-4 h-16">
-        <a href="/" className="text-xl font-extrabold tracking-tight text-ink">{t('landing.brand')}</a>
+        <a href="/kvalmeindeks" className="text-xl font-extrabold tracking-tight text-ink">{t('landing.brand')}</a>
         <div className="flex items-center gap-3 sm:gap-5">
           <ThemePicker />
           {/* One button, naming the other language in that language. */}
@@ -193,7 +193,7 @@ export default function Landing() {
           <p className="max-w-[70ch]">{t('landing.footerData')}</p>
           <p>
             {t('landing.footerOwners')}{' '}
-            <Link to="/login" className="font-semibold text-ink underline underline-offset-4 decoration-line hover:decoration-ink">{t('landing.footerLogin')}</Link>
+            <Link to="/" className="font-semibold text-ink underline underline-offset-4 decoration-line hover:decoration-ink">{t('landing.footerAbout')}</Link>
           </p>
           <InstallApp />
         </div>

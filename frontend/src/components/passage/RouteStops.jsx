@@ -15,7 +15,9 @@ export default function RouteStops({ waypoints, maxWaypoints, onSetStart, onSetE
   const n = waypoints.length;
   const full = n >= maxWaypoints;
 
-  const where = w => w.name || `${num(w.lat, 3)} N ${num(w.lon, 3)} Ø`;
+  // A tapped stop has no place name, so show its position. Always N and E:
+  // the app only covers the Norwegian coast.
+  const where = w => w.name || t('passage.stops.position', { lat: num(w.lat, 3), lon: num(w.lon, 3) });
   const tag = (role, i) => (
     <span className={`stop-tag shrink-0 w-12 text-center rounded px-1.5 py-1 ${role === 'end' ? 'bg-magenta text-magenta-on' : role === 'start' ? 'bg-deep text-deep-on' : 'bg-shallow text-ink'}`}>
       {role === 'via' ? t('passage.stops.viaN', { n: i }) : t(`passage.stops.${role}`)}

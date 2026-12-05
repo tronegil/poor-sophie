@@ -294,6 +294,7 @@ export default {
       replacePlaceholder: 'Søk etter nytt sted for {{what}}',
       change: 'Endre {{what}}',
       remove: 'Fjern {{what}}',
+      position: '{{lat}} N {{lon}} Ø',
     },
     window: {
       title: 'Beste avgang de neste 48 timene',

@@ -4,8 +4,8 @@ import { X, ArrowUpDown, Plus } from 'lucide-react';
 import PlaceSearch from './PlaceSearch';
 import { useFormat } from '../../i18n/format';
 
-// The route as a list of stops, like a navigation app: Fra, any via points,
-// Til. Empty stops are search fields; filled ones show the place (or the
+// The route as a list of stops, like a navigation app: start, any via points,
+// destination (Fra / Til in the Norwegian UI). Empty stops are search fields; filled ones show the place (or the
 // position, for a tap on the chart) with a remove button.
 export default function RouteStops({ waypoints, maxWaypoints, onSetStart, onSetEnd, onAddVia, onReplace, onRemove, onSwap }) {
   const { t } = useTranslation();

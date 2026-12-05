@@ -9,7 +9,7 @@ const OPTIONS = [
   { id: 'dark', icon: Moon },
 ];
 
-// System / Dag / Natt switch. `onDeep` styles it for the navy hero and navbar;
+// System / light / dark switch (Dag / Natt in the Norwegian UI). `onDeep` styles it for the navy hero and navbar;
 // `labels` shows the words next to the icons (Settings page).
 export default function ThemePicker({ onDeep = false, labels = false }) {
   const { t } = useTranslation();

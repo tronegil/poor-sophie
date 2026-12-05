@@ -1,10 +1,10 @@
 # BoatCard
 
-Kort for én båt i «Mine båter»: bilde øverst, navn, type og år, og om båten er offentlig.
+A card for one boat in «Mine båter» ("My boats"): photo at the top, name, type and year, and whether the boat is public.
 
-- Uten bilde: et lite kartutsnitt i `shallow` og `land`, ikke en ⛵-emoji.
-- Navn i `h3`, type og år i `data`-stilen i `ink-muted`.
-- «Offentlig» får `magenta`-kant og -tekst, «Privat» er nøytral (`line` / `ink-muted`).
-- Kortet har `line`-kant og ingen skygge; hover mørkner kanten.
+- Without a photo: a small chart excerpt in `shallow` and `land`, not a ⛵ emoji.
+- Name in `h3`, type and year in the `data` style in `ink-muted`.
+- «Offentlig» (public) gets a `magenta` border and text; «Privat» (private) is neutral (`line` / `ink-muted`).
+- The card has a `line` border and no shadow; hover darkens the border.
 
-Forbrukeren gir: navn, type, år, `photo_url` (valgfri), `is_public`, lenke.
+The consumer provides: name, type, year, `photo_url` (optional), `is_public`, link.

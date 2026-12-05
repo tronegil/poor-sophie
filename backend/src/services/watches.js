@@ -3,11 +3,9 @@
 // scores at or under the owner's threshold. Pure decisions are separate from
 // I/O so they can be tested without MET, a database or a push service.
 
+const i18n = require('../i18n');
+
 const HOUR = 3600e3;
-const BAND_NAMES = {
-  no: { flat: 'Blikkstille', comfortable: 'Behagelig', uncomfortable: 'Ubehagelig', bucket: 'Bøtta klar', ashore: 'Bli på land' },
-  en: { flat: 'Flat calm', comfortable: 'Comfortable', uncomfortable: 'Uncomfortable', bucket: 'Bucket ready', ashore: 'Stay ashore' },
-};
 
 /**
  * Picks the departure to tell the owner about, or none.
@@ -28,14 +26,14 @@ function decide(departures, threshold, now, lastNotifiedDeparture) {
 }
 
 function message({ tripName, departure, lang, url }) {
-  const no = !String(lang || '').startsWith('en');
-  const locale = no ? 'nb-NO' : 'en-GB';
+  const lng = i18n.lang(lang);
+  const locale = lng === 'en' ? 'en-GB' : 'nb-NO';
   const when = new Date(departure.departure).toLocaleString(locale, { timeZone: 'Europe/Oslo', weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const score = departure.score.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-  const band = BAND_NAMES[no ? 'no' : 'en'][departure.band] ?? '';
+  const band = i18n.t(lng, `bands.${departure.band}`);
   return {
-    title: no ? `Rolig avgang: ${tripName}` : `Calm departure: ${tripName}`,
-    body: no ? `${when} · ${score} ${band}. Trykk for å se turen.` : `${when} · ${score} ${band}. Tap to see the passage.`,
+    title: i18n.t(lng, 'push.calmDeparture.title', { tripName }),
+    body: i18n.t(lng, 'push.calmDeparture.body', { when, score, band }),
     url,
     tag: `trip-${url}`,
   };

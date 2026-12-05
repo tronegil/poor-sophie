@@ -1,10 +1,10 @@
 # ScoreBadge
 
-Pillen som viser en kvalmescore og båndet den havner i, alltid med både tall og ord.
+The pill that shows a seasickness score and the band it falls in, always with both the number and the word.
 
-- Bånd: under 2 `band-flat`, under 4 `band-comfortable`, under 6 `band-uncomfortable`, under 8 `band-bucket`, ellers `band-ashore` (samme grenser som `bandFor()` i koden).
-- Tekst: `ink-on-band-light` på de tre lyse, `ink-on-band-dark` på de to mørke. Båndene blir mørkere jo verre det er, så de skilles også uten fargesyn.
-- Vis alltid båndnavnet. Fargen alene er aldri nok.
-- Tall med én desimal og komma på norsk: «6,4».
+- Bands: under 2 `band-flat`, under 4 `band-comfortable`, under 6 `band-uncomfortable`, under 8 `band-bucket`, otherwise `band-ashore` (the same limits as `bandFor()` in the code).
+- Text: `ink-on-band-light` on the three light ones, `ink-on-band-dark` on the two dark ones. The bands get darker the worse it is, so they can be told apart without colour vision.
+- Always show the band name. Colour alone is never enough.
+- Numbers with one decimal, with a comma in Norwegian: «6,4».
 
-Klasser: `ps-badge ps-band-<band>`, tallet i `<b>`.
+Classes: `ps-badge ps-band-<band>`, the number in `<b>`.

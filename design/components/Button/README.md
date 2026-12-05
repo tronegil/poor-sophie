@@ -1,12 +1,12 @@
 # Button
 
-Knapp i fire varianter: `primary` for skjermens ene hovedhandling, `secondary` for alt annet, `accent` sjelden, `quiet` som lenkeknapp.
+A button in four variants: `primary` for the screen's one main action, `secondary` for everything else, `accent` rarely, `quiet` as a link button.
 
-- **Primary** (`deep` / `on-deep`): én per skjerm. «Beregn», «Lagre», «Legg til båt».
-- **Secondary** (`surface`, `line`-kant): «Nullstill rute», «Avbryt», «Rediger».
-- **Accent** (`magenta` / `on-magenta`): bare for deling og andre handlinger som peker ut av appen.
-- **Quiet** (magenta tekst): tekstlenker som er knapper, f.eks. «Hele regnestykket, kilder og referanser».
-- Fokus: 2px `magenta`-ring med 2px avstand.
-- Teksten er et verb som sier hva som skjer. Under arbeid: samme verb med «…» og `disabled`.
+- **Primary** (`deep` / `on-deep`): one per screen. «Beregn», «Lagre», «Legg til båt» (Calculate, Save, Add boat).
+- **Secondary** (`surface`, `line` border): «Nullstill rute», «Avbryt», «Rediger» (Reset route, Cancel, Edit).
+- **Accent** (`magenta` / `on-magenta`): only for sharing and other actions that point out of the app.
+- **Quiet** (magenta text): text links that are buttons, e.g. «Hele regnestykket, kilder og referanser» ("The full calculation, sources and references").
+- Focus: a 2px `magenta` ring with a 2px offset.
+- The text is a verb that says what happens. While working: the same verb with «…» and `disabled`.
 
-Klasser: `ps-btn` + `ps-btn--primary|secondary|accent|quiet`.
+Classes: `ps-btn` + `ps-btn--primary|secondary|accent|quiet`.

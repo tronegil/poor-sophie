@@ -98,7 +98,7 @@ export default function PassagePlanner({ storageKey, score, scoreWindow, windowK
 
   // Editing keeps the last result on screen, dimmed, until the next Beregn.
   const reset = () => { if (result) setStale('edited'); setError(''); };
-  // Route edits. A tap on the chart fills Fra, then Til, then adds a via
+  // Route edits. A tap on the chart fills the start, then the destination, then adds a via
   // point where it bends the route least (routeEdit.js has the rules).
   // Every edit is undoable, one step at a time.
   const history = useRef([]);

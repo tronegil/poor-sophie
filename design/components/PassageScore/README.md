@@ -1,11 +1,11 @@
 # PassageScore
 
-Resultatet etter «Beregn» (`frontend/src/components/passage/PassageResults.jsx`), likt på forsiden og båtsiden.
+The result after «Beregn» ("Calculate") (`frontend/src/components/passage/PassageResults.jsx`), the same on the landing page and the boat page.
 
-- Svaret først, som én linje fra forsidens skala: scoren og båndnavnet i `display`, i `ink`, på en 6px vannlinje i båndfargen. Linja krenger like mye som båndet (0° Blikkstille til 8° Bli på land, `BAND_HEEL` i `bands.js`). Fargen bor i linja, ikke i tallet.
-- Over: tid og distanse som en setning («man. 00:00 til 03:00. 16,6 nm på 3,0 timer.»).
-- Under: båndets egen tekst fra `landing.bands` («Noen blir stille. Spis før, ikke underveis.»), så verste time og tidevann som setninger.
-- Resten er seksjoner skilt med `line`-hårlinjer, ikke kort (`ResultSection`): overskrift til venstre på brede skjermer, over innholdet på smale. Rekkefølge: Mannskapet, Beste avgang de neste 48 timene, Hva som drar opp, Langs ruten.
-- Langs ruten: én søyle per tidssteg, høyden er scoren, fargen er båndet. Full tabell time for time bak «Vis time for time».
+- The answer first, as one line from the landing page scale: the score and the band name in `display`, in `ink`, on a 6px waterline in the band colour. The line heels as much as the band (0° for flat calm to 8° for stay ashore, `BAND_HEEL` in `bands.js`). The colour lives in the line, not in the number.
+- Above it: time and distance as a sentence («man. 00:00 til 03:00. 16,6 nm på 3,0 timer.», "Mon 00:00 to 03:00. 16.6 nm in 3.0 hours.").
+- Below it: the band's own text from `landing.bands` («Noen blir stille. Spis før, ikke underveis.», "Some go quiet. Eat before, not under way."), then the worst hour and the tide as sentences.
+- The rest is sections divided by `line` hairlines, not cards (`ResultSection`): heading on the left on wide screens, above the content on narrow ones. Order: the crew, best departure in the next 48 hours, what drives the score, along the route.
+- Along the route: one bar per time step, the height is the score, the colour is the band. The full hour-by-hour table sits behind «Vis time for time» ("Show hour by hour").
 
-Forbrukeren gir: resultatet fra `/passage/score`, valgt mannskap, og avgangsstripa som `departures`.
+The consumer provides: the result from `/passage/score`, the chosen crew, and the departure strip as `departures`.

@@ -26,7 +26,7 @@ function FitOnce({ points }) {
   return null;
 }
 
-// Markers say what each point is: Fra (start), Til (destination) as labelled
+// Markers say what each point is: start and destination as labelled
 // pins, via points as small numbered dots. All can be dragged.
 const endIcon = (label, role) => L.divIcon({ className: `wp-pin wp-pin-${role}`, html: `<span>${label}</span>`, iconSize: [44, 24], iconAnchor: [22, 12], popupAnchor: [0, -14] });
 const viaIcon = n => L.divIcon({ className: 'wp-icon', html: `<span>${n}</span>`, iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -12] });

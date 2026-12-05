@@ -183,7 +183,7 @@ export default function Maintenance() {
   };
 
   const handleDeleteTask = async (task) => {
-    if (!window.confirm(lang === 'no' ? 'Fjerne denne oppgaven?' : 'Remove this task?')) return;
+    if (!window.confirm(t('maintenance.task.confirmRemove'))) return;
     await api.delete(`/boats/${boatId}/maintenance/tasks/${task.id}`);
     if (task.is_custom) {
       setTasks(prev => prev.filter(t => t.id !== task.id));
@@ -292,7 +292,7 @@ export default function Maintenance() {
 
         {activeTasks.length === 0 && inactiveTasks.length === 0 && (
           <p className="text-center text-slate-400 py-6 text-sm">
-            {lang === 'no' ? 'Ingen oppgaver denne sesongen' : 'No tasks for this season'}
+            {t('maintenance.task.noneThisSeason')}
           </p>
         )}
 
@@ -301,7 +301,7 @@ export default function Maintenance() {
             <summary className="text-xs text-slate-400 cursor-pointer hover:text-slate-500 py-1.5 select-none list-none flex items-center gap-1">
               <span className="group-open:hidden">▶</span>
               <span className="hidden group-open:inline">▼</span>
-              {inactiveTasks.length} {lang === 'no' ? 'deaktiverte oppgaver' : 'disabled tasks'}
+              {t('maintenance.task.disabledCount', { n: inactiveTasks.length })}
             </summary>
             <div className="space-y-2 mt-2">
               {inactiveTasks.map(task => (

@@ -13,6 +13,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   branch. Fix what it finds and run it again until it reports PASS, or explain
   in the PR why a criterion could not be verified. Put its report in the PR
   description.
+- **Never push to `main` and never merge.** Work on a branch and open a PR;
+  merging is done by hand after CI is green. GitHub doesn't enforce this here
+  (no branch protection on the free plan), so it is up to us.
 
 ## Commands
 

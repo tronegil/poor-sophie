@@ -13,6 +13,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   branch. Fix what it finds and run it again until it reports PASS, or explain
   in the PR why a criterion could not be verified. Fill in the PR template,
   pasting the QA report into "QA findings".
+- **UI work follows the `design-rules` skill** (`.claude/skills/design-rules/`),
+  which loads for files in `frontend/src/` and `design/`. On issues labelled
+  `ui`, run the design reviewer (`toolkit:design-reviewer`) after QA, with the
+  issue number and the branch. Fix what it finds the same way, and paste its
+  report into "Design review" in the PR.
 - Issues come from the forms in `.github/ISSUE_TEMPLATE/` (Feature, Bug,
   Chore). Labels: `agent-ready` (complete enough to start), `needs-clarification`
   (ask on the issue first), `ui` (the design reviewer runs).

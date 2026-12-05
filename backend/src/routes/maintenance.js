@@ -1,36 +1,7 @@
 const router = require('express').Router({ mergeParams: true });
 const pool = require('../config/db');
 const { authenticate } = require('../middleware/auth');
-
-const TEMPLATES = [
-  // Spring
-  { key: 'antifouling',      name_en: 'Antifouling',                name_no: 'Bunnstoff',                season: 'spring', sort_order: 1 },
-  { key: 'hull_inspection',  name_en: 'Hull Inspection',             name_no: 'Skrogsjekk',               season: 'spring', sort_order: 2 },
-  { key: 'sea_cocks',        name_en: 'Sea Cocks Service',           name_no: 'Sjøkraner service',        season: 'spring', sort_order: 3 },
-  { key: 'engine_service',   name_en: 'Engine Service',              name_no: 'Motorservice',             season: 'spring', sort_order: 4 },
-  { key: 'battery_check',    name_en: 'Battery Check & Charge',      name_no: 'Batterikontroll',          season: 'spring', sort_order: 5 },
-  { key: 'safety_gear',      name_en: 'Safety Gear Inspection',      name_no: 'Sikkerhetsutstyr sjekk',   season: 'spring', sort_order: 6 },
-  { key: 'rigging_check',    name_en: 'Rigging Inspection',          name_no: 'Riggkontroll',             season: 'spring', sort_order: 7 },
-  { key: 'winch_service',    name_en: 'Winch Service & Lubrication', name_no: 'Vinsjeservice og smøring', season: 'spring', sort_order: 8 },
-  { key: 'sail_inspection',  name_en: 'Sail Inspection',             name_no: 'Seilsjekk',                season: 'spring', sort_order: 9 },
-  { key: 'through_hull',     name_en: 'Through-Hull Fittings',       name_no: 'Gjennomføringer',          season: 'spring', sort_order: 10 },
-  // Summer
-  { key: 'nav_lights',       name_en: 'Navigation Lights Check',     name_no: 'Navigasjonslys sjekk',    season: 'summer', sort_order: 1 },
-  { key: 'bilge_pump',       name_en: 'Bilge Pump Test',             name_no: 'Lensepumpe test',          season: 'summer', sort_order: 2 },
-  { key: 'epirb_check',      name_en: 'EPIRB / PLB Check',           name_no: 'EPIRB / PLB sjekk',       season: 'summer', sort_order: 3 },
-  { key: 'flares_check',     name_en: 'Flares Expiry Check',         name_no: 'Nødbluss utløpsdato',     season: 'summer', sort_order: 4 },
-  // Autumn
-  { key: 'winterize_engine', name_en: 'Engine Winterizing',          name_no: 'Vinterlegging motor',     season: 'autumn', sort_order: 1 },
-  { key: 'sail_storage',     name_en: 'Sail Cleaning & Storage',     name_no: 'Seilrens og lagring',     season: 'autumn', sort_order: 2 },
-  { key: 'freshwater_drain', name_en: 'Freshwater System Drain',     name_no: 'Tøm ferskvannssystem',   season: 'autumn', sort_order: 3 },
-  { key: 'hull_wash',        name_en: 'Hull Wash & Wax',             name_no: 'Skrogvask og voks',       season: 'autumn', sort_order: 4 },
-  { key: 'battery_winter',   name_en: 'Battery Maintenance',         name_no: 'Batteristell',             season: 'autumn', sort_order: 5 },
-  // Winter
-  { key: 'insurance',        name_en: 'Insurance Renewal',           name_no: 'Fornyelse forsikring',    season: 'winter', sort_order: 1 },
-  { key: 'mooring_check',    name_en: 'Mooring & Dock Lines',        name_no: 'Fortøyning og tauverk',   season: 'winter', sort_order: 2 },
-  { key: 'equipment_inv',    name_en: 'Equipment Inventory',         name_no: 'Utstyrsinventar',          season: 'winter', sort_order: 3 },
-  { key: 'vhf_service',      name_en: 'VHF Radio Service',           name_no: 'VHF radio service',       season: 'winter', sort_order: 4 },
-];
+const { templateRows } = require('../services/maintenanceTemplates');
 
 async function requireBoatOwner(req, res) {
   const { rows } = await pool.query('SELECT user_id FROM boats WHERE id = $1', [req.params.boatId]);
@@ -45,7 +16,7 @@ async function seedTasks(boatId) {
     [boatId]
   );
   if (rows.length) return;
-  for (const tmpl of TEMPLATES) {
+  for (const tmpl of templateRows()) {
     await pool.query(
       `INSERT INTO maintenance_tasks (boat_id, template_key, name_en, name_no, season, sort_order)
        VALUES ($1, $2, $3, $4, $5, $6)`,

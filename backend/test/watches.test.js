@@ -36,6 +36,14 @@ test('message is in the owner’s language with a decimal comma in Norwegian', (
   assert.match(message({ tripName: 'X', departure: dep(6, 2.1), lang: 'en', url: '/' }).body, /2\.1 Comfortable/);
 });
 
+test('message in English, with an unknown band left blank', () => {
+  const m = message({ tripName: 'Home → Tau', departure: dep(6, 2.1, 'ashore'), lang: 'en-GB', url: '/b' });
+  assert.equal(m.title, 'Calm departure: Home → Tau');
+  assert.match(m.body, /^Sat 3 Oct, 14:00 · 2\.1 Stay ashore\. Tap to see the passage\.$/);
+  const n = message({ tripName: 'X', departure: dep(6, 2.1, 'nope'), lang: 'nb', url: '/b' });
+  assert.match(n.body, /2,1 \. Trykk for å se turen\.$/);
+});
+
 test('parseSubscription accepts only https endpoints with keys', () => {
   assert.ok(parseSubscription({ endpoint: 'https://push.example/abc', keys: { p256dh: 'p', auth: 'a' } }));
   assert.equal(parseSubscription({ endpoint: 'http://x', keys: { p256dh: 'p', auth: 'a' } }), null);

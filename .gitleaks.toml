@@ -1,0 +1,24 @@
+# gitleaks config: the default rules plus connection strings with a password.
+# The default rules don't catch a database URL like
+# postgresql://user:<real password>@host/db, which is the secret most likely
+# to end up in .env.example or a doc by mistake.
+title = "gitleaks config"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "connection-string-password"
+description = "Database or queue URL with an embedded password"
+regex = '''(?i)\b(?:postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|rediss?|amqps?)://[^:@/\s'"`]+:([^@/\s'"`]+)@([^/\s'"`:?]+)'''
+secretGroup = 1
+keywords = ["postgres", "mysql", "mariadb", "mongodb", "redis", "amqp"]
+
+[[rules.allowlists]]
+description = "Placeholders and local development databases"
+condition = "OR"
+regexTarget = "match"
+regexes = [
+  '''://[^:]+:(?:password|pass|secret|changeme|postgres|example|test|x+|\*+|<[^>]*>|\$\{?[A-Z_]+\}?)@''',
+  '''@(?:localhost|127\.0\.0\.1|0\.0\.0\.0|host|db|postgres|<[^>]*>)(?:[:/]|$)''',
+]

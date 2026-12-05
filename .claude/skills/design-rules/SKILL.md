@@ -33,7 +33,7 @@ dark theme works for free.
 | Illustrations, cover, empty photo slots only — never a page background | `bg-land` |
 | Hairlines, borders, dividers | `border-line` |
 | Text / secondary text, units, help text | `text-ink` / `text-ink-muted` |
-| Primary button, nav bar, hero | `bg-deep text-deep-on`, hover `bg-deep-hover` |
+| Primary button, nav bar (the landing page has no navy hero) | `bg-deep text-deep-on`, hover `bg-deep-hover` |
 | Links, accent, focus | `text-magenta`, hover `text-magenta-dark`; text on magenta `text-magenta-on` |
 
 - **Never** hex values, `rgb()`, `bg-white`, `text-black`, or Tailwind's

@@ -1,0 +1,5 @@
+# Findings that are known and dealt with. Add a line only once the secret is
+# revoked, with the date and why.
+
+# Old Neon DATABASE_URL in .env.example, removed in #11. Not in use (confirmed 2026-12-05).
+590f1bcdaa759f3523f324aa7fe9832440b82a24:.env.example:connection-string-password:2

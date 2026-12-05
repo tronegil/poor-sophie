@@ -1,0 +1,38 @@
+name: Bug
+description: Something that doesn't work as it should.
+labels: []
+body:
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What should happen
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1. 
+    validations:
+      required: true
+  - type: checkboxes
+    id: device
+    attributes:
+      label: Device and mode
+      options:
+        - label: Mobile
+        - label: Desktop
+        - label: Light mode
+        - label: Dark mode
+  - type: textarea
+    id: screenshot
+    attributes:
+      label: Screenshot
+      description: Paste or drag an image here.

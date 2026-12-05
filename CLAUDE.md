@@ -11,8 +11,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Before opening a PR: `npm test --prefix backend`, then run the QA agent
   (`toolkit:qa`, from the toolkit plugin) with the issue number and the
   branch. Fix what it finds and run it again until it reports PASS, or explain
-  in the PR why a criterion could not be verified. Put its report in the PR
-  description.
+  in the PR why a criterion could not be verified. Fill in the PR template,
+  pasting the QA report into "QA findings".
+- Issues come from the forms in `.github/ISSUE_TEMPLATE/` (Feature, Bug,
+  Chore). Labels: `agent-ready` (complete enough to start), `needs-clarification`
+  (ask on the issue first), `ui` (the design reviewer runs).
 - **Never push to `main` and never merge.** Work on a branch and open a PR;
   merging is done by hand after CI is green. GitHub doesn't enforce this here
   (no branch protection on the free plan), so it is up to us.

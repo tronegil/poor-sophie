@@ -1,0 +1,43 @@
+name: Feature
+description: Something new or changed. Write it so an agent can do the work without asking.
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What and why
+      description: What should change, and why it matters to the user.
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: The checklist the agent and QA verify. One observable behaviour per line.
+      value: |
+        - [ ] 
+        - [ ] Works in light and dark mode, on mobile and desktop
+        - [ ] New UI text exists in English and Norwegian
+    validations:
+      required: true
+  - type: textarea
+    id: out-of-scope
+    attributes:
+      label: Out of scope
+      description: What not to do, even if it looks related.
+  - type: dropdown
+    id: ui
+    attributes:
+      label: Touches UI?
+      description: If yes, add the `ui` label so the design reviewer runs.
+      options: ['No', 'Yes']
+    validations:
+      required: true
+  - type: dropdown
+    id: risky
+    attributes:
+      label: Touches auth, data or schema?
+      description: If yes, the diff gets a careful human read before merge.
+      options: ['No', 'Yes']
+    validations:
+      required: true

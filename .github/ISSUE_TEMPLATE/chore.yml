@@ -1,0 +1,16 @@
+name: Chore
+description: Maintenance, refactoring, dependencies, tooling.
+labels: []
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What to do
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: How we know it's done
+    validations:
+      required: true

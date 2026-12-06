@@ -15,6 +15,7 @@ import Maintenance from './pages/Maintenance';
 import Wiki from './pages/Wiki';
 import Chat from './pages/Chat';
 import Admin from './pages/Admin';
+import Home from './pages/Home';
 
 // Leaflet is heavy; only load it when someone actually plans a passage
 const Passage = lazy(() => import('./pages/Passage'));
@@ -44,7 +45,8 @@ export default function App() {
     <BrowserRouter>
       <AuthProvider>
         <Routes>
-          <Route path="/" element={<ErrorBoundary><Suspense fallback={<Spinner />}><Landing /></Suspense></ErrorBoundary>} />
+          <Route path="/" element={<Home />} />
+          <Route path="/kvalmeindeks" element={<ErrorBoundary><Suspense fallback={<Spinner />}><Landing /></Suspense></ErrorBoundary>} />
           <Route path="/login" element={<Login />} />
           <Route path="/boats/public/:id" element={<PublicBoat />} />
           <Route element={<ProtectedRoute />}>

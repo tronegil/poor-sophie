@@ -243,7 +243,7 @@ Poor Sophie should look like a Norwegian sea chart: cool chart paper, deep navy 
 
 **Components** (each with guidelines + preview in `design/components/`): `Button`, `Field`, `NavBar`, `ScoreBadge`, `PassageScore` (the result: heeled verdict, then hairline sections), `BoatCard`, `BandScale`.
 
-**The front page** has its own type and layout on top of these colours: Schibsted Grotesk throughout, sentence-case labels, and the heel scale as the hero (`components/landing/HeelScale.jsx`, styles in `pages/landing.css`). Everything is scoped under `.kv`, so the shared passage components pick up the font there and nowhere else.
+**The seasickness index page** (`/kvalmeindeks`) has its own type and layout on top of these colours: Schibsted Grotesk throughout, sentence-case labels, and the heel scale as the hero (`components/landing/HeelScale.jsx`, styles in `pages/landing.css`). Everything is scoped under `.kv`, so the shared passage components pick up the font there and nowhere else.
 
 **In the code** — colours are CSS variables per theme in `frontend/src/theme.css` (choice stored by `src/theme.js`, applied before first paint in `index.html`, picked with `components/brand/ThemePicker`), exposed through `frontend/tailwind.config.js` (`bg-paper`, `text-ink`, `bg-deep`, `text-magenta`, `bg-band-bucket`, `font-display`, `font-mono` …; font families are variables too — `--font-sans`, `--font-display`, `--font-mono` — so a page can swap them for its subtree; the old `ocean`/`slate` scales are remapped onto the same palette). `index.css` adds `.label-mono` and `.data`. Band colours live in `components/passage/bands.js` (`bandColor`, `bandInk`). Brand pieces are in `components/brand/` (`Wordmark`, `ChartTile`, `Isobaths`); icons are [Lucide](https://lucide.dev). Change a colour in `design/tokens.json` → update `theme.css` (and `bands.js` for bands). Full rules (in Norwegian): [`design/README.md`](design/README.md).
 
@@ -442,7 +442,7 @@ poor-sophie/
 │   │   ├── pages/              # Route-level components (Landing.jsx and Passage.jsx are lazy-loaded — Leaflet is heavy)
 │   │   ├── components/
 │   │   │   ├── passage/        # Planner, map, results, departure strip, crew, place search, share, saved passages, alert bell
-│   │   │   ├── landing/        # HeelScale: the front page's tilting 0–10 scale
+│   │   │   ├── landing/        # HeelScale: the index page's tilting 0–10 scale
 │   │   │   └── brand/          # Wordmark, ChartTile, Isobaths, ThemePicker, InstallApp
 │   │   ├── theme.css / theme.js   # Dag/Natt colour variables and the theme choice
 │   │   ├── push.js             # Browser side of push alerts
@@ -491,7 +491,8 @@ poor-sophie/
 - Documents are truncated per-item at 20,000 chars and total at 80,000 chars to stay well within Claude's context window
 
 **Frontend routing:**
-- `/` — public landing page with the seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
+- `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the app does, login, and a link to the index; old share links (`/?r=…`) redirect to `/kvalmeindeks`
+- `/kvalmeindeks` — public seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
 - `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/settings`, `/admin` are behind `ProtectedRoute` as before
 - Unknown paths go to `/`
 
@@ -517,7 +518,7 @@ poor-sophie/
 | `GET /api/push/public-key`, `POST/DELETE /api/push/subscriptions` | public / signed in | Web Push key (503 until configured) and this device's subscription |
 | `POST /api/watches/run` | scheduler (Bearer `WATCH_CRON_SECRET`) | Check all watched passages and send alerts |
 
-**Share links:** `/?r=lat,lon;lat,lon&t=<ISO>&s=<knots>&b=<presetId>` — or `b=custom&loa=&disp=&hull=&keel=&n=` for any other boat, plus `c=seasoned|novice` for the crew. Coordinates are rounded to ~10 m. The landing page reads it once, cleans the address bar and scores it.
+**Share links:** `/kvalmeindeks?r=lat,lon;lat,lon&t=<ISO>&s=<knots>&b=<presetId>` — or `b=custom&loa=&disp=&hull=&keel=&n=` for any other boat, plus `c=seasoned|novice` for the crew. Coordinates are rounded to ~10 m. The landing page reads it once, cleans the address bar and scores it.
 
 **Calm-passage alerts:**
 - The GitHub Action calls `/api/watches/run` every 3 h. `services/watches.js` takes watched passages oldest-checked first within a 45 s budget, rescores each with the departure-window model, and `decide()` picks the calmest departure at or under the threshold that's at least an hour away — never one it already announced (±3 h)

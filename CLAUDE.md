@@ -8,29 +8,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   criteria are the checklist: every box must be met and verified before the
   PR. If a criterion is unclear or impossible, ask on the issue instead of
   guessing. Stay inside "Out of scope".
-- Before opening a PR: `npm test --prefix backend`, then run the QA agent
-  (`toolkit:qa`, from the toolkit plugin) with the issue number and the
-  branch. Fix what it finds and run it again until it reports PASS, or explain
-  in the PR why a criterion could not be verified. Fill in the PR template,
-  pasting the QA report into "QA findings".
+- **Match the checks to the change.** Always run `npm test --prefix backend`
+  before opening a PR.
+  - *Small* (text, docs, config, small bug fixes): tests are enough. Write
+    "Small change, QA not run" in "QA findings".
+  - *Larger* (new features, design, login, database, or anything from an issue
+    with acceptance criteria): also run the QA agent (`toolkit:qa`, from the
+    toolkit plugin) with the issue number or criteria and the branch. Fix what
+    it finds and run it again until it reports PASS, or explain in the PR why a
+    criterion could not be verified. Paste its report into "QA findings".
+  - If in doubt, treat it as larger.
 - **UI work follows the `design-rules` skill** (`.claude/skills/design-rules/`),
   which loads for files in `frontend/src/` and `design/`. On issues labelled
-  `ui`, run the design reviewer (`toolkit:design-reviewer`) after QA, with the
-  issue number and the branch. Fix what it finds the same way, and paste its
+  `ui`, and other changes to how the app looks, run the design reviewer
+  (`toolkit:design-reviewer`) after QA, with the issue number or criteria and
+  the branch. Fix what it finds the same way, and paste its
   report into "Design review" in the PR.
 - Issues come from the forms in `.github/ISSUE_TEMPLATE/` (Feature, Bug,
   Chore). Labels: `agent-ready` (complete enough to start), `needs-clarification`
   (ask on the issue first), `ui` (the design reviewer runs).
-- **Never push to `main` and never merge.** Work on a branch and open a PR;
-  merging is done by hand after CI is green. GitHub doesn't enforce this here
-  (no branch protection on the free plan), so it is up to us.
+- **Never push to `main`.** Work on a branch and open a PR. GitHub doesn't
+  enforce this here (no branch protection on the free plan), so it is up to us.
+- **Merge only when the user says "deploy".** It covers the work in progress at
+  that moment, not later changes. Then do the whole chain without stopping to
+  ask: commit, push the branch, open the PR, wait until every GitHub check is
+  green (`gh pr checks <nr> --watch`), `gh pr merge <nr> --squash`, and pull
+  `main` locally. Merging to `main` puts it live through Vercel. Stop and tell
+  the user if a check fails or there is a conflict; never merge past it.
 - **Auto-commit.** Commit your own changes automatically whenever a piece of
   work is done and verified (tests pass / it runs) — don't wait to be asked.
   Commit message: a short summary line in Norwegian (max ~60 characters,
   imperative, e.g. "Legg til sensorside"), a blank line, then 1–3 bullet
   lines on what changed and why. Commit small and often. If we are on `main`,
   create a branch first (never commit to `main`). Pushing the branch is fine;
-  opening a PR and merging still follow the rules above. Never commit secrets
+  merging still follows the "deploy" rule above. Never commit secrets
   or `.env` files.
 
 ## Commands

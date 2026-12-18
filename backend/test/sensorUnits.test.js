@@ -61,15 +61,15 @@ test('batteries and tanks are found by their ids', async () => {
 test('a reading is late after minutes under way but over an hour in harbour', async () => {
   const u = await units;
   const now = Date.parse('2026-12-18T12:00:00Z');
-  const at = (min, sog) => ({ taken_at: new Date(now - min * 60000).toISOString(), data: sog == null ? {} : { 'navigation.speedOverGround': sog } });
-  assert.equal(u.isLate(at(2, 3), now), false);
-  assert.equal(u.isLate(at(5, 3), now), true);
-  assert.equal(u.isLate(at(40, 0), now), false);
-  assert.equal(u.isLate(at(90, 0), now), true);
+  const at = (min, underWay) => ({ taken_at: new Date(now - min * 60000).toISOString(), data: { 'navigation.underWay': underWay } });
+  assert.equal(u.isLate(at(2, true), now), false);
+  assert.equal(u.isLate(at(5, true), now), true);
+  assert.equal(u.isLate(at(40, false), now), false);
+  assert.equal(u.isLate(at(90, false), now), true);
   assert.equal(u.isLate(at(40), now), false);
-  assert.deepEqual(u.age(at(12, 0).taken_at, now), [-12, 'minute']);
-  assert.deepEqual(u.age(at(180, 0).taken_at, now), [-3, 'hour']);
-  assert.deepEqual(u.age(at(-2, 0).taken_at, now), [0, 'minute']);
+  assert.deepEqual(u.age(at(12).taken_at, now), [-12, 'minute']);
+  assert.deepEqual(u.age(at(180).taken_at, now), [-3, 'hour']);
+  assert.deepEqual(u.age(at(-2).taken_at, now), [0, 'minute']);
 });
 
 test('the sensor texts exist in both languages', async () => {

@@ -70,7 +70,7 @@ Dashbordet er til informasjon. Det erstatter ikke instrumentene om bord.
 
 Hver fase er nyttig alene og kan legges ut for seg.
 
-### Fase 1 – Dashbord med testdata (kan starte nå, trenger ikke båten)
+### Fase 1 – Dashbord med testdata (ferdig 18. desember 2026)
 - Tabellen `sensor_readings`: båt, tidspunkt for avlesningen, tidspunkt mottatt og verdiene som JSON i
   SI-enheter, slik Signal K leverer dem. Én avlesning per båt og tidspunkt, så noe som sendes to
   ganger ikke lagres dobbelt.
@@ -84,6 +84,9 @@ Hver fase er nyttig alene og kan legges ut for seg.
 og en annen bruker ikke får se dataene.
 
 ### Fase 2 – Koble på båten (krever del 1 av signalk-oppsett.md)
+**Status:** pluginen er bygd og prøvd mot en ekte Signal K-server på Macen. Den er ikke installert på
+Cerbo. Fremgangsmåte: [boat/signalk-poor-sophie](../boat/signalk-poor-sophie/README.md).
+
 - Pluginen: samler verdiene, velger takt etter fart, og sender til Poor Sophie.
 - Mister båten nettet, lagrer pluginen avlesningene og sender dem når nettet er tilbake. Køen har en øvre grense.
 - Testes først mot Signal K på Macen, så på Cerbo.

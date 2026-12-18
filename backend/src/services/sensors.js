@@ -19,7 +19,8 @@ const NUMBERS = [
 ].map(([path, range]) => [new RegExp(`^${path}$`), range]);
 
 const POSITION = 'navigation.position';
-const SHORE = 'electrical.shorePower'; // our own name: true when shore power is connected
+// Our own names, set by the plugin on the boat (boat/signalk-poor-sophie)
+const FLAGS = ['electrical.shorePower', 'navigation.underWay'];
 
 const MAX_READINGS = 200;                    // per request
 const MAX_VALUES = 100;                      // per reading
@@ -30,7 +31,7 @@ const isNumber = (v, [min, max]) => typeof v === 'number' && Number.isFinite(v) 
 
 /** The value to store, or undefined if the path is unknown or the value impossible. */
 function cleanValue(path, value) {
-  if (path === SHORE) return typeof value === 'boolean' ? value : undefined;
+  if (FLAGS.includes(path)) return typeof value === 'boolean' ? value : undefined;
   if (path === POSITION) {
     const { latitude, longitude } = value ?? {};
     return isNumber(latitude, [-90, 90]) && isNumber(longitude, [-180, 180]) ? { latitude, longitude } : undefined;

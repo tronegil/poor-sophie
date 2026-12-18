@@ -24,6 +24,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Never push to `main` and never merge.** Work on a branch and open a PR;
   merging is done by hand after CI is green. GitHub doesn't enforce this here
   (no branch protection on the free plan), so it is up to us.
+- **Auto-commit.** Commit your own changes automatically whenever a piece of
+  work is done and verified (tests pass / it runs) — don't wait to be asked.
+  Commit message: a short summary line in Norwegian (max ~60 characters,
+  imperative, e.g. "Legg til sensorside"), a blank line, then 1–3 bullet
+  lines on what changed and why. Commit small and often. If we are on `main`,
+  create a branch first (never commit to `main`). Pushing the branch is fine;
+  opening a PR and merging still follow the rules above. Never commit secrets
+  or `.env` files.
 
 ## Commands
 

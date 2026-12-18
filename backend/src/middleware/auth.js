@@ -1,3 +1,4 @@
+const crypto = require('node:crypto');
 const jwt = require('jsonwebtoken');
 
 function authenticate(req, res, next) {
@@ -12,4 +13,11 @@ function authenticate(req, res, next) {
   }
 }
 
-module.exports = { authenticate };
+// For machines rather than people: does the request carry this Bearer secret?
+function hasBearer(req, secret) {
+  const given = Buffer.from(String(req.headers.authorization || '').replace(/^Bearer /, ''));
+  const wanted = Buffer.from(secret);
+  return given.length === wanted.length && crypto.timingSafeEqual(given, wanted);
+}
+
+module.exports = { authenticate, hasBearer };

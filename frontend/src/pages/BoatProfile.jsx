@@ -3,7 +3,7 @@ import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../api/client';
 import { useAuth } from '../contexts/AuthContext';
-import { Wrench, BookOpen, Compass, Waves } from 'lucide-react';
+import { Wrench, BookOpen, Compass, Gauge, Waves } from 'lucide-react';
 import ChartTile from '../components/brand/ChartTile';
 
 export default function BoatProfile() {
@@ -106,6 +106,13 @@ export default function BoatProfile() {
               >
                 <Waves size={16} strokeWidth={1.75} aria-hidden="true" />
                 {t('boat.passage')}
+              </Link>
+              <Link
+                to={`/boats/${id}/sensors`}
+                className="border border-line bg-surface text-ink px-4 py-2 rounded-lg text-sm font-medium hover:bg-shallow hover:border-shallow transition-colors flex items-center gap-1.5"
+              >
+                <Gauge size={16} strokeWidth={1.75} aria-hidden="true" />
+                {t('sensors.title')}
               </Link>
               <Link
                 to={`/boats/${id}/edit`}

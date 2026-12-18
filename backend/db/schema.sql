@@ -126,3 +126,13 @@ ALTER TABLE trips ADD COLUMN IF NOT EXISTS watch_checked_at TIMESTAMPTZ;
 ALTER TABLE trips ADD COLUMN IF NOT EXISTS watch_notified_at TIMESTAMPTZ;
 ALTER TABLE trips ADD COLUMN IF NOT EXISTS watch_notified_departure TIMESTAMPTZ;   -- the departure we last told them about
 CREATE INDEX IF NOT EXISTS trips_watch_idx ON trips(watch_checked_at NULLS FIRST) WHERE watch_threshold IS NOT NULL;
+
+-- Sensor dashboard: readings pushed from the boat (docs/sensors-plan.md).
+-- `data` maps Signal K paths to values in SI units, as the boat sends them.
+CREATE TABLE IF NOT EXISTS sensor_readings (
+  boat_id     UUID NOT NULL REFERENCES boats(id) ON DELETE CASCADE,
+  taken_at    TIMESTAMPTZ NOT NULL,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  data        JSONB NOT NULL,
+  PRIMARY KEY (boat_id, taken_at)   -- a reading sent twice is stored once
+);

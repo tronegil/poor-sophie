@@ -6,11 +6,7 @@ import 'leaflet/dist/leaflet.css';
 import { bandColor } from './bands';
 import { useFormat } from '../../i18n/format';
 import { roleOf } from './routeEdit';
-
-// Kartverket's open nautical chart tiles cover Norwegian waters; OSM underneath
-// fills in everything else (Skagen, Sweden, open sea).
-const OSM = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
-const SJOKART = 'https://cache.kartverket.no/v1/wmts/1.0.0/sjokartraster/default/webmercator/{z}/{y}/{x}.png';
+import { OSM, SJOKART } from './tiles';
 
 // Default start view: Boknafjorden / Kvitsøy off Stavanger.
 export const DEFAULT_CENTER = [59.05, 5.5];

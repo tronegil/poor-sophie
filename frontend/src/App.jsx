@@ -16,6 +16,7 @@ import Wiki from './pages/Wiki';
 import Chat from './pages/Chat';
 import Admin from './pages/Admin';
 import Home from './pages/Home';
+import Sensors from './pages/Sensors';
 
 // Leaflet is heavy; only load it when someone actually plans a passage
 const Passage = lazy(() => import('./pages/Passage'));
@@ -59,6 +60,7 @@ export default function App() {
               <Route path="/boats/:id/wiki" element={<Wiki />} />
               <Route path="/boats/:id/chat" element={<Chat />} />
               <Route path="/boats/:id/passage" element={<ErrorBoundary><Suspense fallback={<Spinner />}><Passage /></Suspense></ErrorBoundary>} />
+              <Route path="/boats/:id/sensors" element={<Sensors />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/admin" element={<Admin />} />
             </Route>

@@ -1,6 +1,6 @@
 const router = require('express').Router();
-const crypto = require('node:crypto');
 const pool = require('../config/db');
+const { hasBearer } = require('../middleware/auth');
 const { scoreWindow } = require('./passage');
 const { sendTo } = require('../services/push');
 const { runWatches } = require('../services/watches');
@@ -10,9 +10,7 @@ const { runWatches } = require('../services/watches');
 function authorized(req) {
   const secret = process.env.WATCH_CRON_SECRET || process.env.CRON_SECRET;
   if (!secret) return null;
-  const given = String(req.headers.authorization || '').replace(/^Bearer /, '');
-  const a = Buffer.from(given), b = Buffer.from(secret);
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return hasBearer(req, secret);
 }
 
 async function run(req, res) {

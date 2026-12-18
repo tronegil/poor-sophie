@@ -78,6 +78,12 @@ psql $DATABASE_URL -f backend/db/schema.sql
 - Secrets only in `backend/.env` (never committed); `.env.example` holds placeholders only. CI scans every PR for secrets with gitleaks (default rules plus `.gitleaks.toml`, which adds database URLs with a password). Placeholders like `user:password@localhost` pass
 - Public vs private boats: `GET /api/boats/:id` checks `is_public`; private boats require a valid JWT cookie belonging to the owner
 
+## Sensordashbord
+- Les docs/boat-sensors.md når vi jobber med sensorer, Signal K, Victron eller autopilot.
+- Les docs/sensors-plan.md (når den finnes) før du bygger noe på dashbordet.
+- Signal K-verdier er SI-enheter – konverter alltid før visning.
+- Jeg er ikke profesjonell utvikler: forklar enkelt, og spør før valg som koster penger eller ikke kan angres.
+
 ### Database
 Single schema file: `backend/db/schema.sql` (idempotent — re-run it after pulling). Core tables `users` and `boats`, plus maintenance, wiki, chat and `trips` (saved passages per boat, `routes/trips.js`). UUIDs via `pgcrypto`. No ORM — raw `pg` pool queries.
 

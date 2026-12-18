@@ -54,13 +54,12 @@ export function tanks(data) {
 }
 
 // The boat reports every 30 s under way and every 30 min in harbour
-// (docs/sensors-plan.md). Past these limits a few reports have gone missing.
-const UNDER_WAY_MS = 0.5 / 1.94384; // 0.5 knots in m/s
+// and says which (boat/signalk-poor-sophie/lib/rhythm.js). Past these limits a few reports have gone missing.
 const LATE_UNDER_WAY = 3 * 60 * 1000;
 const LATE_IN_HARBOUR = 70 * 60 * 1000;
 
 export function isLate(reading, now) {
-  const limit = reading.data['navigation.speedOverGround'] > UNDER_WAY_MS ? LATE_UNDER_WAY : LATE_IN_HARBOUR;
+  const limit = reading.data['navigation.underWay'] ? LATE_UNDER_WAY : LATE_IN_HARBOUR;
   return now - Date.parse(reading.taken_at) > limit;
 }
 

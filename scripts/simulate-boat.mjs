@@ -22,6 +22,7 @@ function reading() {
     takenAt: new Date().toISOString(),
     values: {
       'navigation.position': { latitude: lat, longitude: lon },
+      'navigation.underWay': !harbour,
       'navigation.speedOverGround': harbour ? 0 : wobble(2.9, 0.2),
       'navigation.speedThroughWater': harbour ? 0 : wobble(2.8, 0.2),
       'navigation.courseOverGroundTrue': rad(wobble(343, 3)),

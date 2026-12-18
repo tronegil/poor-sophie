@@ -1,5 +1,5 @@
+const { Router, json } = require('express');
 const pool = require('../config/db');
-const { Router } = require('express');
 const { authenticate, hasBearer } = require('../middleware/auth');
 const { parseReadings } = require('../services/sensors');
 
@@ -9,12 +9,17 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 // in SENSOR_BOAT_ID; the request cannot choose another.
 const ingest = Router();
 
-ingest.post('/ingest', async (req, res) => {
+function requireKey(req, res, next) {
   const secret = process.env.SENSOR_INGEST_SECRET;
-  const boatId = process.env.SENSOR_BOAT_ID;
-  if (!secret || !UUID.test(boatId || '')) return res.status(503).json({ error: 'Sensor ingest is not configured' });
+  if (!secret || !UUID.test(process.env.SENSOR_BOAT_ID || '')) return res.status(503).json({ error: 'Sensor ingest is not configured' });
   if (!hasBearer(req, secret)) return res.status(401).json({ error: 'Unauthorized' });
+  next();
+}
 
+// The key is checked before the body is read, so a stranger cannot make us
+// parse anything. Needs to be mounted before the app-wide JSON parser.
+ingest.post('/ingest', requireKey, json({ limit: '1mb' }), async (req, res) => {
+  const boatId = process.env.SENSOR_BOAT_ID;
   const parsed = parseReadings(req.body);
   if (parsed.error) return res.status(400).json({ error: parsed.error });
   const { readings, rejected, dropped } = parsed;
@@ -31,6 +36,11 @@ ingest.post('/ingest', async (req, res) => {
     console.error('Sensor ingest failed:', err.message);
     res.status(500).json({ error: 'Could not store the readings' });
   }
+});
+
+ingest.use((err, _req, res, next) => {
+  if (!err.status || err.status >= 500) return next(err);
+  res.status(err.status).json({ error: err.status === 413 ? 'Too many readings at once' : 'Invalid JSON' });
 });
 
 // What the dashboard reads. Owner only, also for public boats: the position

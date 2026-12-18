@@ -35,10 +35,10 @@ const { ingest, boatSensors } = require('../src/routes/sensors');
 const { parseReadings } = require('../src/services/sensors');
 
 const app = express();
+app.use('/sensors', ingest); // before the JSON parser, as in server.js
 app.use(express.json());
 app.use(cookieParser());
 app.use('/boats/:boatId/sensors', boatSensors);
-app.use('/sensors', ingest);
 
 let base;
 const server = app.listen(0);
@@ -104,6 +104,16 @@ test('only the owner sees the newest reading', async () => {
   assert.equal((await latest(BOAT, 'u2')).status, 403);
   assert.equal((await latest('33333333-3333-4333-8333-333333333333', 'u1')).status, 404);
   assert.equal((await latest('not-a-boat', 'u1')).status, 404);
+});
+
+test('the key is checked before the body is read, and bodies have a limit', async () => {
+  const raw = (body, key) => fetch(`${base}/sensors/ingest`, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body });
+  const big = JSON.stringify({ readings: 'x'.repeat(1.5 * 1024 * 1024) });
+  assert.equal((await raw('{not json', 'wrong')).status, 401);
+  assert.equal((await raw(big, 's3cret')).status, 413);
+  const broken = await raw('{not json', 's3cret');
+  assert.equal(broken.status, 400);
+  assert.deepEqual(await broken.json(), { error: 'Invalid JSON' });
 });
 
 test('a database failure answers 500 instead of hanging', async () => {

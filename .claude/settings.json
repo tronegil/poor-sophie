@@ -9,6 +9,6 @@
     "toolkit@toolkit": true
   },
   "permissions": {
-    "deny": ["Bash(git push origin main)", "Bash(git push origin main *)", "Bash(git push origin HEAD:main *)", "Bash(gh pr merge *)"]
+    "deny": ["Bash(git push origin main)", "Bash(git push origin main *)", "Bash(git push origin HEAD:main *)"]
   }
 }

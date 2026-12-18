@@ -8,40 +8,40 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   criteria are the checklist: every box must be met and verified before the
   PR. If a criterion is unclear or impossible, ask on the issue instead of
   guessing. Stay inside "Out of scope".
-- **Match the checks to the change.** Always run `npm test --prefix backend`
-  before opening a PR.
-  - *Small* (text, docs, config, small bug fixes): tests are enough. Write
-    "Small change, QA not run" in "QA findings".
-  - *Larger* (new features, design, login, database, or anything from an issue
-    with acceptance criteria): also run the QA agent (`toolkit:qa`, from the
-    toolkit plugin) with the issue number or criteria and the branch. Fix what
-    it finds and run it again until it reports PASS, or explain in the PR why a
-    criterion could not be verified. Paste its report into "QA findings".
-  - If in doubt, treat it as larger.
+- **Vibe mode: build it, test it, ship it.** When a change the user asked for is
+  done, deploy it without asking: `npm test --prefix backend` (and
+  `npm run build --prefix frontend` if the frontend changed), commit, push the
+  branch, open the PR, wait until every GitHub check is green
+  (`gh pr checks <nr> --watch`), `gh pr merge <nr> --squash`, and pull `main`
+  locally. Merging to `main` puts it live through Vercel. Then say in a line or
+  two what is live.
+  - Stop and tell the user if a test or check fails or there is a conflict;
+    never merge past it.
+  - "ikke deploy": stop at the pushed branch and show how to look at it.
+  - "angre": revert the last deploy in a new PR and ship it the same way.
+- **Ask before shipping anything risky:** the database, login or who can see
+  what, secrets, deleting data, anything that costs money, and changes to these
+  rules or `.claude/`. Run the QA agent (`toolkit:qa`, from the toolkit plugin)
+  on these, fix what it finds until it reports PASS, and merge only after the
+  user says yes. If in doubt, treat it as risky.
+- QA is not needed for other changes. Write "Not run (vibe mode)" in "QA
+  findings" in the PR template, or paste the report when it was run.
 - **UI work follows the `design-rules` skill** (`.claude/skills/design-rules/`),
-  which loads for files in `frontend/src/` and `design/`. On issues labelled
-  `ui`, and other changes to how the app looks, run the design reviewer
-  (`toolkit:design-reviewer`) after QA, with the issue number or criteria and
-  the branch. Fix what it finds the same way, and paste its
-  report into "Design review" in the PR.
+  which loads for files in `frontend/src/` and `design/`. Run the
+  design reviewer (`toolkit:design-reviewer`) only when the user asks for it,
+  and paste its report into "Design review" in the PR.
 - Issues come from the forms in `.github/ISSUE_TEMPLATE/` (Feature, Bug,
   Chore). Labels: `agent-ready` (complete enough to start), `needs-clarification`
-  (ask on the issue first), `ui` (the design reviewer runs).
+  (ask on the issue first), `ui` (changes how the app looks).
 - **Never push to `main`.** Work on a branch and open a PR. GitHub doesn't
   enforce this here (no branch protection on the free plan), so it is up to us.
-- **Merge only when the user says "deploy".** It covers the work in progress at
-  that moment, not later changes. Then do the whole chain without stopping to
-  ask: commit, push the branch, open the PR, wait until every GitHub check is
-  green (`gh pr checks <nr> --watch`), `gh pr merge <nr> --squash`, and pull
-  `main` locally. Merging to `main` puts it live through Vercel. Stop and tell
-  the user if a check fails or there is a conflict; never merge past it.
 - **Auto-commit.** Commit your own changes automatically whenever a piece of
   work is done and verified (tests pass / it runs) — don't wait to be asked.
   Commit message: a short summary line in Norwegian (max ~60 characters,
   imperative, e.g. "Legg til sensorside"), a blank line, then 1–3 bullet
   lines on what changed and why. Commit small and often. If we are on `main`,
   create a branch first (never commit to `main`). Pushing the branch is fine;
-  merging still follows the "deploy" rule above. Never commit secrets
+  merging follows the vibe mode rules above. Never commit secrets
   or `.env` files.
 
 ## Commands

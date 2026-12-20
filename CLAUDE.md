@@ -77,7 +77,7 @@ psql $DATABASE_URL -f backend/db/schema.sql
 4. Frontend `AuthContext` bootstraps by calling `GET /api/auth/me` on mount; loading state gates all protected routes via `ProtectedRoute`
 
 ### Frontend routing
-- `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the boat app does, login, and a link to the index. In the app's own design system (navy hero with `Isobaths`, `Wordmark`), not the `.kv` look. A query with `r=` (a share link from before the index moved) redirects to `/kvalmeindeks` with the query kept.
+- `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the boat app does, login, and a link to the index. Kept deliberately plain: text on `paper`, the `Wordmark`, one primary button, no hero surface or icons. Not the `.kv` look. A query with `r=` (a share link from before the index moved) redirects to `/kvalmeindeks` with the query kept.
 - `/kvalmeindeks` — public seasickness index page (`pages/Landing.jsx`): the seasickness index for anonymous users, calls `POST /api/passage/score` and `/window` (no auth, IP rate-limited in `routes/publicPassage.js`). First visit with no saved route opens a scored example (`EXAMPLE_TRIP`, Tananger → Skudeneshavn). Its footer links back to `/`. It has its own look on top of the colour tokens — Schibsted Grotesk, plain labels, the tilting band scale (`components/landing/HeelScale.jsx`) as hero — all scoped under `.kv` in `pages/landing.css`; don't let it leak into the app.
 - `/login` — public, redirects to `/dashboard` if already authed
 - `/boats/public/:id` — public shareable boat view (no auth required)

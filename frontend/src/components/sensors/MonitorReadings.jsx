@@ -2,7 +2,9 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Columns3, Rows3 } from 'lucide-react';
 import ResultSection from '../passage/ResultSection';
+import { ForecastPlace, ForecastTable } from './Forecast';
 import { ReadingGrid } from './Reading';
+import useForecast from './useForecast';
 import useReadingParts from './useReadingParts';
 
 const KEY = 'monitor:layout';
@@ -12,11 +14,13 @@ const LAYOUTS = [{ id: 'vertical', icon: Rows3 }, { id: 'horizontal', icon: Colu
 const savedLayout = () => { try { return localStorage.getItem(KEY) === 'horizontal' ? 'horizontal' : 'vertical'; } catch { return 'vertical'; } };
 const saveLayout = id => { try { localStorage.setItem(KEY, id); } catch { /* not remembered */ } };
 
-// /monitor: the readings in four groups, under each other or side by side.
-export default function MonitorReadings({ data }) {
+// /monitor: four groups, under each other or side by side. Each one keeps what
+// the boat measured apart from what Yr and BarentsWatch expect.
+export default function MonitorReadings({ data, boatId }) {
   const { t } = useTranslation();
   const [layout, setLayout] = useState(savedLayout);
   const parts = useReadingParts(data);
+  const { forecast, failed, place, setPlace } = useForecast(boatId);
   const pick = id => { setLayout(id); saveLayout(id); };
 
   const groups = [
@@ -40,23 +44,34 @@ export default function MonitorReadings({ data }) {
         </div>
       ),
     },
-  ];
+  ].map(g => ({
+    id: g.id,
+    content: (
+      <div className="space-y-6">
+        <Part title={t('monitor.measured')}>{g.content}</Part>
+        <Part title={t('monitor.forecast.title')}><ForecastTable group={g.id} forecast={forecast} failed={failed} /></Part>
+      </div>
+    ),
+  }));
 
   return (
     <div className="mt-5">
-      <div role="group" aria-label={t('monitor.layout')} className="mb-6 inline-flex rounded-lg border border-line bg-surface p-1">
-        {LAYOUTS.map(({ id, icon: Icon }) => (
-          <button
-            key={id}
-            type="button"
-            aria-pressed={layout === id}
-            onClick={() => pick(id)}
-            className={`flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${layout === id ? 'bg-deep text-deep-on' : 'text-ink-muted hover:bg-shallow hover:text-ink'}`}
-          >
-            <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
-            {t(`monitor.${id}`)}
-          </button>
-        ))}
+      <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+        <div role="group" aria-label={t('monitor.layout')} className="inline-flex rounded-lg border border-line bg-surface p-1">
+          {LAYOUTS.map(({ id, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              aria-pressed={layout === id}
+              onClick={() => pick(id)}
+              className={`flex min-h-[44px] items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors ${layout === id ? 'bg-deep text-deep-on' : 'text-ink-muted hover:bg-shallow hover:text-ink'}`}
+            >
+              <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+              {t(`monitor.${id}`)}
+            </button>
+          ))}
+        </div>
+        <ForecastPlace forecast={forecast} place={place} onPick={setPlace} />
       </div>
       {layout === 'horizontal'
         ? <SideBySide groups={groups} />
@@ -64,6 +79,13 @@ export default function MonitorReadings({ data }) {
     </div>
   );
 }
+
+const Part = ({ title, children }) => (
+  <section aria-label={title}>
+    <p className="mb-3 inline-block rounded bg-shallow px-2 py-0.5 text-sm font-semibold text-ink">{title}</p>
+    {children}
+  </section>
+);
 
 // Wide screens show all four and use more of the width than the rest of the
 // page. Narrower ones scroll sideways, with the next group peeking in.

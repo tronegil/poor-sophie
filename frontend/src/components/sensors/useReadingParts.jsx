@@ -63,6 +63,7 @@ export default function useReadingParts(data) {
             <ReadingGrid>
               <Reading label={t('sensors.temperature')} value={fmt(s.celsius)} unit="°C" />
               <Reading label={t('sensors.humidity')} value={fmt(s.humidity, 0)} unit="%" />
+              {s.hPa != null && <Reading label={t('sensors.pressure')} value={fmt(s.hPa, 0)} unit="hPa" />}
             </ReadingGrid>
           </div>
         ))}

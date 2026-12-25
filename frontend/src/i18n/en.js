@@ -443,6 +443,7 @@ export default {
     tanks: 'Tanks',
     tank: { fuel: 'Diesel', freshWater: 'Fresh water', wasteWater: 'Grey water', blackWater: 'Black water', lubrication: 'Engine oil', gas: 'Gas' },
     climate: 'Temperature and humidity',
+    pressure: 'Air pressure',
     temperature: 'Temperature',
     humidity: 'Humidity',
     inside: 'Inside',

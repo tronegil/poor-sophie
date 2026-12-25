@@ -2,6 +2,7 @@ const { Router, json } = require('express');
 const pool = require('../config/db');
 const { authenticate, hasBearer } = require('../middleware/auth');
 const { parseReadings } = require('../services/sensors');
+const vrm = require('../services/vrm');
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -54,11 +55,17 @@ boatSensors.get('/latest', authenticate, async (req, res) => {
     const { rows: [boat] } = await pool.query('SELECT user_id FROM boats WHERE id = $1', [boatId]);
     if (!boat) return res.status(404).json({ error: 'Boat not found' });
     if (boat.user_id !== req.user.id) return res.status(403).json({ error: 'Forbidden' });
+    let vrmFailed = false;
+    const fromVrm = await vrm.getReading(boatId).catch(err => { console.error('VRM failed:', err.message); vrmFailed = true; return null; });
     const { rows } = await pool.query(
       'SELECT taken_at, data FROM sensor_readings WHERE boat_id = $1 ORDER BY taken_at DESC LIMIT 1', [boatId]
     );
     res.set('Cache-Control', 'private, no-store');
-    res.json({ reading: rows[0] ?? null });
+    const stored = rows[0] ?? null;
+    // "Could not fetch" and "nothing sent yet" must not look the same
+    if (vrmFailed && !stored) return res.status(502).json({ error: 'Could not reach VRM' });
+    const newest = fromVrm && !(stored && new Date(stored.taken_at) > new Date(fromVrm.taken_at)) ? fromVrm : stored;
+    res.json({ reading: newest });
   } catch (err) {
     console.error('Reading sensors failed:', err.message);
     res.status(500).json({ error: 'Could not read the sensors' });

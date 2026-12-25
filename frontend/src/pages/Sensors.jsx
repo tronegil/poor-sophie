@@ -51,7 +51,7 @@ export default function Sensors({ boatId: given, layout: Layout = Readings, show
       {reading === undefined && !problem && <p className="mt-4 text-ink-muted">{t('sensors.loading')}</p>}
       {reading === null && !problem && <Notice icon={Radio}><strong className="block">{t('sensors.emptyTitle')}</strong>{t('sensors.emptyText')}</Notice>}
       {reading && problem !== 'noAccess' && <Status reading={reading} now={now} />}
-      {(reading || (showEmpty && reading === null)) && problem !== 'noAccess' && <Layout data={reading?.data ?? {}} boatId={boatId} />}
+      {(reading || (showEmpty && (reading === null || problem))) && problem !== 'noAccess' && <Layout data={reading?.data ?? {}} boatId={boatId} />}
       {reading && problem !== 'noAccess' && <p className="border-t border-line pt-5 text-sm text-ink-muted">{t('sensors.disclaimer')}</p>}
     </div>
   );

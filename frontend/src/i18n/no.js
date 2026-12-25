@@ -443,6 +443,7 @@ export default {
     tanks: 'Tanker',
     tank: { fuel: 'Diesel', freshWater: 'Ferskvann', wasteWater: 'Gråvann', blackWater: 'Septik', lubrication: 'Motorolje', gas: 'Gass' },
     climate: 'Temperatur og fukt',
+    pressure: 'Lufttrykk',
     temperature: 'Temperatur',
     humidity: 'Luftfuktighet',
     inside: 'Innendørs',

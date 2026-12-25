@@ -83,6 +83,9 @@ Hver fase er nyttig alene og kan legges ut for seg.
 **Ferdig når:** testbåten sender data lokalt, siden viser riktige enheter, feil nøkkel blir avvist,
 og en annen bruker ikke får se dataene.
 
+Lagt til 25. desember 2026: siden `/monitor` viser det samme for din båt, og temperatur og fukt fra
+RuuviTag tas imot. Signal K-stiene for RuuviTag er hentet fra Venus-pluginen og ikke sjekket på båten.
+
 ### Fase 2 – Koble på båten (krever del 1 av signalk-oppsett.md)
 **Status:** pluginen er bygd og prøvd mot en ekte Signal K-server på Macen. Den er ikke installert på
 Cerbo. Fremgangsmåte: [boat/signalk-poor-sophie](../boat/signalk-poor-sophie/README.md).

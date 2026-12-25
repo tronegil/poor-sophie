@@ -39,6 +39,17 @@ function collect(getSelfPath, now = Date.now()) {
     for (const id of idsIn(getSelfPath(`tanks.${type}`))) take(`tanks.${type}.${id}.currentLevel`);
   }
 
+  // Cabin temperature and humidity (RuuviTags and the like), with the sensor's name
+  for (const base of ['environment.venus', 'environment.inside']) {
+    for (const at of [base, ...idsIn(getSelfPath(base)).map(id => `${base}.${id}`)]) {
+      const before = Object.keys(values).length;
+      for (const key of ['temperature', 'humidity', 'relativeHumidity']) take(`${at}.${key}`);
+      // The name is a setting, so it does not have to be fresh
+      const name = getSelfPath(`${at}.name`)?.value;
+      if (Object.keys(values).length > before && typeof name === 'string') values[`${at}.name`] = name;
+    }
+  }
+
   // Victron says where the AC comes from: grid, shore, genset, battery or
   // unknown. Without a Victron inverter there is no answer, and we send none.
   const sources = ['electrical.venus.acSource', ...idsIn(getSelfPath('electrical.inverters')).map(id => `electrical.inverters.${id}.acin.acSource`)]

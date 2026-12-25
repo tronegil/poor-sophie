@@ -6,7 +6,7 @@ import api from '../api/client';
 import ErrorBoundary from '../components/ErrorBoundary';
 import ResultSection from '../components/passage/ResultSection';
 import Reading, { ReadingGrid } from '../components/sensors/Reading';
-import { age, batteries, isLate, solarWatts, tanks, toBearing, toCelsius, toDegMin, toKnots, toWindAngle } from '../components/sensors/units';
+import { age, batteries, cabinSensors, isLate, solarWatts, tanks, toBearing, toCelsius, toDegMin, toKnots, toWindAngle } from '../components/sensors/units';
 import { numberLocale, useFormat } from '../i18n/format';
 
 // Leaflet is heavy, and the numbers matter more than the map
@@ -15,8 +15,10 @@ const BoatMap = lazy(() => import('../components/sensors/BoatMap'));
 const REFRESH_MS = 60 * 1000;
 
 // Is the boat all right? The last reading it sent, most important first.
-export default function Sensors() {
-  const { id: boatId } = useParams();
+// The boat comes from the address, except on /monitor which passes it in.
+export default function Sensors({ boatId: given }) {
+  const { id } = useParams();
+  const boatId = given ?? id;
   const { t } = useTranslation();
   const [boatName, setBoatName] = useState('');
   const [reading, setReading] = useState(undefined); // undefined = loading, null = nothing sent yet
@@ -104,6 +106,8 @@ function Readings({ data }) {
   };
   const bearing = path => fmt(toBearing(at(path)), 0);
   const levels = tanks(data);
+  const cabin = cabinSensors(data);
+  const sensorName = s => s.name ?? (s.id === 'refrigerator' ? t('sensors.fridge') : s.id ? t('sensors.sensorNamed', { id: s.id }) : t('sensors.inside'));
 
   return (
     <div className="mt-8">
@@ -125,6 +129,22 @@ function Readings({ data }) {
           </ReadingGrid>
         </div>
       </ResultSection>
+
+      {cabin.length > 0 && (
+        <ResultSection title={t('sensors.climate')}>
+          <div className="space-y-5">
+            {cabin.map(s => (
+              <div key={s.key}>
+                <h3 className="mb-2 font-semibold text-ink break-words">{sensorName(s)}</h3>
+                <ReadingGrid>
+                  <Reading label={t('sensors.temperature')} value={fmt(s.celsius)} unit="°C" />
+                  <Reading label={t('sensors.humidity')} value={fmt(s.humidity, 0)} unit="%" />
+                </ReadingGrid>
+              </div>
+            ))}
+          </div>
+        </ResultSection>
+      )}
 
       <ResultSection title={t('sensors.position')}>
         {position ? (

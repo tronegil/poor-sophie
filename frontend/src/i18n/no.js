@@ -354,6 +354,10 @@ export default {
       long_exposure: 'Lang eksponering — {{hours}} timer med dette',
     },
   },
+  monitor: {
+    failed: 'Fikk ikke hentet båten. Last siden på nytt.',
+    noBoat: 'Du har ingen båt ennå.',
+  },
   sensors: {
     title: 'Sensorer',
     back: 'Tilbake til båten',
@@ -399,6 +403,12 @@ export default {
     heading: 'Kompasskurs',
     tanks: 'Tanker',
     tank: { fuel: 'Diesel', freshWater: 'Ferskvann', wasteWater: 'Gråvann', blackWater: 'Septik', lubrication: 'Motorolje', gas: 'Gass' },
+    climate: 'Temperatur og fukt',
+    temperature: 'Temperatur',
+    humidity: 'Luftfuktighet',
+    inside: 'Innendørs',
+    fridge: 'Kjøleskap',
+    sensorNamed: 'Sensor {{id}}',
     disclaimer: 'Til informasjon. Naviger etter instrumentene om bord, ikke etter denne siden.',
   },
   app: {

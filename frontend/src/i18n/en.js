@@ -354,6 +354,10 @@ export default {
       long_exposure: 'Long exposure — {{hours}} hours of it',
     },
   },
+  monitor: {
+    failed: 'Could not fetch your boat. Reload the page.',
+    noBoat: 'You have no boat yet.',
+  },
   sensors: {
     title: 'Sensors',
     back: 'Back to the boat',
@@ -399,6 +403,12 @@ export default {
     heading: 'Compass heading',
     tanks: 'Tanks',
     tank: { fuel: 'Diesel', freshWater: 'Fresh water', wasteWater: 'Grey water', blackWater: 'Black water', lubrication: 'Engine oil', gas: 'Gas' },
+    climate: 'Temperature and humidity',
+    temperature: 'Temperature',
+    humidity: 'Humidity',
+    inside: 'Inside',
+    fridge: 'Fridge',
+    sensorNamed: 'Sensor {{id}}',
     disclaimer: 'For information only. Navigate by the instruments on board, not by this page.',
   },
   app: {

@@ -185,3 +185,30 @@ test('silence in Signal K is reported, not sent', async () => {
   assert.match(b.log.at(-1), /Ingen ferske målinger/);
   b.p.stop();
 });
+
+test('cabin sensors are collected with their names and accepted by the backend', () => {
+  const tree = { environment: {
+    venus: {
+      24: { name: at('Salong', 60 * MIN), temperature: at(283.4), humidity: at(0.71) },
+      25: { name: at('Borte'), temperature: at(281, 3 * MIN) },
+    },
+    inside: { temperature: at(285), mainCabin: { relativeHumidity: at(0.6) }, refrigerator: { temperature: at(277) } },
+  } };
+  const values = collect(lookup(tree), T0);
+  assert.deepEqual(values, {
+    'environment.venus.24.temperature': 283.4, 'environment.venus.24.humidity': 0.71, 'environment.venus.24.name': 'Salong',
+    'environment.inside.temperature': 285, 'environment.inside.mainCabin.relativeHumidity': 0.6, 'environment.inside.refrigerator.temperature': 277,
+  });
+  const r = parseReadings({ readings: [{ takenAt: new Date(T0).toISOString(), values }] }, T0);
+  assert.deepEqual(r.dropped, []);
+  assert.deepEqual(r.readings[0].data, values);
+});
+
+test('impossible cabin values and odd names are dropped', () => {
+  const r = parseReadings({ readings: [{ takenAt: new Date(T0).toISOString(), values: {
+    'environment.venus.24.temperature': 21, 'environment.venus.24.humidity': 71, 'environment.venus.24.name': { a: 1 },
+    'environment.venus.25.name': 'x'.repeat(100),
+  } }] }, T0);
+  assert.deepEqual(r.readings[0].data, { 'environment.venus.25.name': 'x'.repeat(40) });
+  assert.equal(r.dropped.length, 3);
+});

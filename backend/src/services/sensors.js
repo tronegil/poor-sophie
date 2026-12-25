@@ -18,6 +18,15 @@ const NUMBERS = [
   [`tanks\\.${ID}\\.${ID}\\.currentLevel`, [0, 1]],
 ].map(([path, range]) => [new RegExp(`^${path}$`), range]);
 
+// Cabin sensors such as RuuviTags. Venus OS publishes them as
+// environment.venus.<id>.*, or under environment.inside.* when mapped there.
+const INSIDE = `environment\\.(venus|inside)(\\.${ID})?`;
+NUMBERS.push(
+  [new RegExp(`^${INSIDE}\\.temperature$`), [220, 400]],
+  [new RegExp(`^${INSIDE}\\.(humidity|relativeHumidity)$`), [0, 1]],
+);
+const SENSOR_NAME = new RegExp(`^${INSIDE}\\.name$`);
+
 const POSITION = 'navigation.position';
 // Our own names, set by the plugin on the boat (boat/signalk-poor-sophie)
 const FLAGS = ['electrical.shorePower', 'navigation.underWay'];
@@ -32,6 +41,7 @@ const isNumber = (v, [min, max]) => typeof v === 'number' && Number.isFinite(v) 
 /** The value to store, or undefined if the path is unknown or the value impossible. */
 function cleanValue(path, value) {
   if (FLAGS.includes(path)) return typeof value === 'boolean' ? value : undefined;
+  if (SENSOR_NAME.test(path)) return typeof value === 'string' && value.trim() ? value.trim().slice(0, 40) : undefined;
   if (path === POSITION) {
     const { latitude, longitude } = value ?? {};
     return isNumber(latitude, [-90, 90]) && isNumber(longitude, [-180, 180]) ? { latitude, longitude } : undefined;

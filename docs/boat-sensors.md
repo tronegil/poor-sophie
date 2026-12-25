@@ -33,6 +33,7 @@ Endringer i eksisterende app skal være minimale: ny tabell `sensor_readings`, n
 ### Aktuelle stier (de nøyaktige navnene sjekkes mot vår egen server)
 - Navigasjon: `navigation.position`, `navigation.speedOverGround`, `navigation.courseOverGroundTrue`, `navigation.headingMagnetic`, `navigation.speedThroughWater`
 - Dybde/vann: `environment.depth.belowTransducer`, `environment.water.temperature`
+- Inne (RuuviTag): `environment.venus.<id>.temperature`, `.humidity`, `.name` (eller `environment.inside.*` hvis giveren er flyttet dit)
 - Vind: `environment.wind.speedApparent`, `environment.wind.angleApparent`, `environment.wind.speedTrue`, `environment.wind.angleTrueWater`, `environment.wind.directionTrue`
 - Strøm: `electrical.batteries.<id>.voltage`, `.current`, `.capacity.stateOfCharge`, `electrical.solar.<id>.*`, `tanks.<type>.<id>.currentLevel`
 

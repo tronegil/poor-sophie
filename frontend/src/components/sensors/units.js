@@ -46,6 +46,20 @@ export function solarWatts(data) {
   return watts.length ? watts.reduce((sum, w) => sum + w, 0) : null;
 }
 
+/** Temperature and humidity sensors inside the boat, one entry per sensor. */
+export function cabinSensors(data) {
+  const found = {};
+  for (const path of Object.keys(data)) {
+    const [, at, key] = path.match(/^(environment\.(?:venus|inside)(?:\.[^.]+)?)\.(temperature|humidity|relativeHumidity)$/) ?? [];
+    if (!at) continue;
+    const id = at.split('.')[2] ?? null;
+    found[at] ??= { key: at, id, name: data[`${at}.name`] ?? null, celsius: null, humidity: null };
+    if (key === 'temperature') found[at].celsius = toCelsius(data[path]);
+    else found[at].humidity = toPercent(data[path]);
+  }
+  return Object.values(found).sort((a, b) => a.key.localeCompare(b.key));
+}
+
 export function tanks(data) {
   return Object.keys(data).filter(k => k.startsWith('tanks.')).sort().map(k => {
     const [, type, id] = k.split('.');

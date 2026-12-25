@@ -78,3 +78,16 @@ test('the sensor texts exist in both languages', async () => {
   const [en, no] = await Promise.all(['en', 'no'].map(load));
   assert.deepEqual(keys(en.default.sensors), keys(no.default.sensors));
 });
+
+test('cabin sensors are grouped by sensor, with name and humidity in percent', async () => {
+  const u = await units;
+  const [fridge, salon] = u.cabinSensors({
+    'environment.venus.24.temperature': 293.15, 'environment.venus.24.humidity': 0.5, 'environment.venus.24.name': 'Salong',
+    'environment.inside.refrigerator.temperature': 277.15, 'environment.water.temperature': 280,
+  });
+  assert.equal(salon.name, 'Salong');
+  close(salon.celsius, 20);
+  close(salon.humidity, 50);
+  assert.equal(fridge.id, 'refrigerator');
+  assert.equal(fridge.humidity, null);
+});

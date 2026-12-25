@@ -357,6 +357,12 @@ export default {
   monitor: {
     failed: 'Could not fetch your boat. Reload the page.',
     noBoat: 'You have no boat yet.',
+    layout: 'Layout',
+    vertical: 'Vertical',
+    horizontal: 'Horizontal',
+    groupsLabel: 'Readings in groups',
+    noEnvironment: 'No readings from inside the boat yet.',
+    groups: { power: 'Power', environment: 'Environment', weather: 'Weather', sailing: 'Sailing data' },
   },
   sensors: {
     title: 'Sensors',

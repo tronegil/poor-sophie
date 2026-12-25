@@ -92,4 +92,41 @@ async function getOceanSeries(lat, lon, from, to) {
     .filter(Boolean);
 }
 
-module.exports = { getWind, getOceanFallback, getOceanSeries };
+/** The Yr forecast at each time, null where there is none. °C, m/s, mm, hPa, %. */
+async function getWeatherAt(lat, lon, times) {
+  const { properties } = await cachedJson(`https://api.met.no/weatherapi/locationforecast/2.0/complete?lat=${round(lat)}&lon=${round(lon)}`);
+  return times.map(at => {
+    const ts = nearestSeries(properties.timeseries, new Date(at));
+    if (!ts) return null;
+    const d = ts.data.instant.details;
+    // Hourly at first, then six hours at a time: say which, so the number means something
+    const hours = ts.data.next_1_hours ? 1 : ts.data.next_6_hours ? 6 : null;
+    return {
+      airTemperature: d.air_temperature ?? null,
+      humidity: d.relative_humidity ?? null,
+      clouds: d.cloud_area_fraction ?? null,
+      pressure: d.air_pressure_at_sea_level ?? null,
+      windSpeed: d.wind_speed ?? null,
+      windGust: d.wind_speed_of_gust ?? null,
+      windFrom: d.wind_from_direction ?? null,
+      rain: hours && (ts.data[`next_${hours}_hours`].details?.precipitation_amount ?? null),
+      rainHours: hours,
+    };
+  });
+}
+
+/** MET's ocean forecast at each time, null where there is none. */
+async function getOceanAt(lat, lon, times) {
+  const { properties } = await cachedJson(`https://api.met.no/weatherapi/oceanforecast/2.0/complete?lat=${round(lat)}&lon=${round(lon)}`);
+  return times.map(at => {
+    const d = nearestSeries(properties.timeseries, new Date(at))?.data.instant.details;
+    return d ? {
+      waveHeight: d.sea_surface_wave_height ?? null,
+      seaTemperature: d.sea_water_temperature ?? null,
+      currentSpeed: d.sea_water_speed ?? null,
+      currentTowards: d.sea_water_to_direction ?? null,
+    } : null;
+  });
+}
+
+module.exports = { getWind, getOceanFallback, getOceanSeries, getWeatherAt, getOceanAt };

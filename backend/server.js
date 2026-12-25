@@ -39,6 +39,7 @@ const tripRoutes = require('./src/routes/trips');
 const pushRoutes = require('./src/routes/push');
 const watchRoutes = require('./src/routes/watches');
 const sensorRoutes = require('./src/routes/sensors');
+const forecastRoutes = require('./src/routes/forecast');
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.use('/boats/:boatId/chat', chatRoutes);
 app.use('/boats/:boatId/passage', passageRoutes);
 app.use('/boats/:boatId/trips', tripRoutes);
 app.use('/boats/:boatId/sensors', sensorRoutes.boatSensors);
+app.use('/boats/:boatId/forecast', forecastRoutes);
 app.use('/passage', publicPassageRoutes); // public, no auth — landing page
 app.use('/places', placeRoutes);          // public place-name search for the map
 app.use('/push', pushRoutes);               // web push subscriptions

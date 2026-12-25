@@ -11,6 +11,7 @@ export default {
     signIn: 'Logg inn med Google',
   },
   dashboard: {
+    monitor: 'Monitor',
     myBoats: 'Mine båter',
     addBoat: 'Legg til båt',
     noBoats: 'Du har ikke lagt til noen båter ennå.',

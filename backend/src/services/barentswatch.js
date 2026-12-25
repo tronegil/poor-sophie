@@ -37,7 +37,8 @@ async function series(kind, lat, lon) {
   if (res.status === 401) token = null;
   if (!res.ok) throw new Error(`BarentsWatch ${kind} ${res.status}`);
   const body = res.status === 204 ? [] : await res.json();
-  const rows = (Array.isArray(body) ? body : []).filter(r => kmBetween(lat, lon, r.latitude, r.longitude) <= MAX_KM);
+  // Outside the model the answer is a list of nulls
+  const rows = (Array.isArray(body) ? body : []).filter(r => r && kmBetween(lat, lon, r.latitude, r.longitude) <= MAX_KM);
   if (cache.size >= MAX_CACHE) cache.delete(cache.keys().next().value);
   cache.set(url, { rows, at: Date.now() });
   return rows;

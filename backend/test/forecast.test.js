@@ -96,6 +96,14 @@ test('with keys the waves and current come from BarentsWatch, on one login', asy
 
 test('land points, far-away points and errors fall back to Yr', async () => {
   useKeys();
+  const rows = bwRows;
+  bwRows = [null, null]; // what BarentsWatch answers outside its model
+  const errors = [], log = console.error;
+  console.error = (...args) => errors.push(args);
+  try { assert.equal((await (await get()).json()).sources.waves, 'yr'); } finally { console.error = log; }
+  assert.deepEqual(errors, []);
+  barentswatch.reset();
+  bwRows = rows;
   bwRows = bwRows.map(r => ({ ...r, totalSignificantWaveHeight: 0 }));
   assert.equal((await (await get()).json()).sources.waves, 'yr');
   barentswatch.reset();

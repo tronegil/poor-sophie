@@ -11,6 +11,7 @@ export default {
     signIn: 'Sign in with Google',
   },
   dashboard: {
+    monitor: 'Monitor',
     myBoats: 'My Boats',
     addBoat: 'Add Boat',
     noBoats: "You haven't added any boats yet.",

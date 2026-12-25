@@ -7,6 +7,7 @@ const convert = fn => v => (typeof v === 'number' && Number.isFinite(v) ? fn(v) 
 export const toKnots = convert(v => v * 1.94384);
 export const toCelsius = convert(v => v - 273.15);
 export const toPercent = convert(v => v * 100);
+const toHectopascal = convert(v => v / 100);
 const toDegrees = convert(v => (v * 180) / Math.PI);
 
 /** Compass direction as a whole number of degrees, 0–359. */
@@ -46,15 +47,16 @@ export function solarWatts(data) {
   return watts.length ? watts.reduce((sum, w) => sum + w, 0) : null;
 }
 
-/** Temperature and humidity sensors inside the boat, one entry per sensor. */
+/** Temperature, humidity and pressure sensors inside the boat, one entry per sensor. */
 export function cabinSensors(data) {
   const found = {};
   for (const path of Object.keys(data)) {
-    const [, at, key] = path.match(/^(environment\.(?:venus|inside)(?:\.[^.]+)?)\.(temperature|humidity|relativeHumidity)$/) ?? [];
+    const [, at, key] = path.match(/^(environment\.(?:venus|inside)(?:\.[^.]+)?)\.(temperature|humidity|relativeHumidity|pressure)$/) ?? [];
     if (!at) continue;
     const id = at.split('.')[2] ?? null;
-    found[at] ??= { key: at, id, name: data[`${at}.name`] ?? null, celsius: null, humidity: null };
+    found[at] ??= { key: at, id, name: data[`${at}.name`] ?? null, celsius: null, humidity: null, hPa: null };
     if (key === 'temperature') found[at].celsius = toCelsius(data[path]);
+    else if (key === 'pressure') found[at].hPa = toHectopascal(data[path]);
     else found[at].humidity = toPercent(data[path]);
   }
   return Object.values(found).sort((a, b) => a.key.localeCompare(b.key));

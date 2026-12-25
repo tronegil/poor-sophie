@@ -350,6 +350,7 @@ All offline: the wave model reads run against a fake THREDDS server, the saved-p
 | `WATCH_CRON_SECRET` | `some-long-random-string` | Guards `POST /api/watches/run`; the scheduled GitHub Action sends it as a Bearer token |
 | `SENSOR_INGEST_SECRET` | `some-long-random-string` | Guards `POST /api/sensors/ingest`; the boat sends it as a Bearer token (`openssl rand -hex 32`) |
 | `SENSOR_BOAT_ID` | `0b9c…` (UUID) | The one boat the sensor key may write to: the id in the boat page's address |
+| `VRM_ACCESS_TOKEN`, `VRM_INSTALLATION_ID` | from vrm.victronenergy.com/access-tokens, and the number in the installation's address | Battery, temperature, humidity and sun from Victron's VRM portal, shown for the boat in `SENSOR_BOAT_ID` (optional; read-only) |
 | `BARENTSWATCH_CLIENT_ID`, `BARENTSWATCH_CLIENT_SECRET` | from Min side on barentswatch.no | Waves and current on `/monitor` (optional; without them MET Norway's ocean forecast is used) |
 
 ### Frontend (Vercel Project Settings or `frontend/.env` locally)
@@ -521,7 +522,7 @@ poor-sophie/
 | `GET /api/push/public-key`, `POST/DELETE /api/push/subscriptions` | public / signed in | Web Push key (503 until configured) and this device's subscription |
 | `POST /api/watches/run` | scheduler (Bearer `WATCH_CRON_SECRET`) | Check all watched passages and send alerts |
 | `POST /api/sensors/ingest` | the boat (Bearer `SENSOR_INGEST_SECRET`) | Store 1–200 sensor readings, `{ readings: [{ takenAt, values }] }`, Signal K paths in SI units |
-| `GET /api/boats/:id/sensors/latest` | owner, also for public boats | The newest sensor reading, or `null` |
+| `GET /api/boats/:id/sensors/latest` | owner, also for public boats | The newest sensor reading, from VRM or sent by the boat, or `null`; 502 when VRM is down and nothing is stored |
 | `GET /api/boats/:id/forecast` | owner, also for public boats | Yr and BarentsWatch now, +6 h and +24 h, for the boat's last position; `?lat=&lon=` is used until it has sent one |
 
 **Share links:** `/kvalmeindeks?r=lat,lon;lat,lon&t=<ISO>&s=<knots>&b=<presetId>` — or `b=custom&loa=&disp=&hull=&keel=&n=` for any other boat, plus `c=seasoned|novice` for the crew. Coordinates are rounded to ~10 m. The landing page reads it once, cleans the address bar and scores it.

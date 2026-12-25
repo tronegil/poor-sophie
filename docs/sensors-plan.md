@@ -3,6 +3,11 @@
 Skrevet 18. desember 2026. Bakgrunn og Signal K-stier: [boat-sensors.md](boat-sensors.md).
 Oppsett om bord: [signalk-oppsett.md](signalk-oppsett.md).
 
+> **Endret 25. desember 2026:** målingene hentes fra Victrons VRM-portal (`services/vrm.js`), ikke fra
+> en plugin om bord. Cerbo sender allerede dit, så ingenting må installeres i båten. Pluginen og
+> `POST /api/sensors/ingest` finnes fortsatt, og den nyeste avlesningen vises. VRM har ikke vind,
+> dybde og fart før instrumentene er koblet til Cerbo.
+
 ## Målet
 
 Åpne Poor Sophie hjemmefra og se med en gang: **Har båten det bra?** Batteri, landstrøm,

@@ -2,6 +2,7 @@ const router = require('express').Router({ mergeParams: true });
 const pool = require('../config/db');
 const { authenticate } = require('../middleware/auth');
 const { getForecast } = require('../services/forecast');
+const vrm = require('../services/vrm');
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 
@@ -25,10 +26,13 @@ router.get('/', authenticate, async (req, res) => {
       `SELECT data->'navigation.position' AS position FROM sensor_readings
        WHERE boat_id = $1 AND data->'navigation.position' IS NOT NULL ORDER BY taken_at DESC LIMIT 1`, [boatId]
     );
-    const place = last?.position ?? parsePlace(req.query);
+    // The sensor route reports it when VRM is down
+    const fromVrm = (await vrm.getReading(boatId).catch(() => null))?.data['navigation.position'];
+    const boatPosition = fromVrm ?? last?.position;
+    const place = boatPosition ?? parsePlace(req.query);
     res.set('Cache-Control', 'private, no-store');
     if (!place) return res.json({ from: null });
-    res.json({ from: last ? 'boat' : 'place', ...await getForecast(place.latitude, place.longitude) });
+    res.json({ from: boatPosition ? 'boat' : 'place', ...await getForecast(place.latitude, place.longitude) });
   } catch (err) {
     console.error('Forecast failed:', err.message);
     res.status(500).json({ error: 'Could not fetch the forecast' });

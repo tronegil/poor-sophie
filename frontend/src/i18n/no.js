@@ -357,6 +357,12 @@ export default {
   monitor: {
     failed: 'Fikk ikke hentet båten. Last siden på nytt.',
     noBoat: 'Du har ingen båt ennå.',
+    layout: 'Visning',
+    vertical: 'Loddrett',
+    horizontal: 'Vannrett',
+    groupsLabel: 'Målinger i grupper',
+    noEnvironment: 'Ingen målinger inne i båten ennå.',
+    groups: { power: 'Strøm', environment: 'Miljø', weather: 'Vær', sailing: 'Seildata' },
   },
   sensors: {
     title: 'Sensorer',

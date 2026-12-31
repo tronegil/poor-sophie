@@ -158,7 +158,7 @@ Plot a passage on a real nautical chart, pick a departure time and speed, and ge
 - An hour-by-hour timeline and table: waves, swell, wind, current, score
 - An ⓘ **"How is this calculated?"** dialog with the model explained in five steps, every data source linked, and the literature it leans on (ISO 2631-1; O'Hanlon & McCauley 1974; McCauley et al. 1976; Lawther & Griffin 1987)
 
-**Public page (`/kvalmeindeks`):** the same tool, open to everyone. Pick a boat from a list of ~20 common types on the Norwegian coast (Folkebåt to Colin Archer, with hull data filled in) or type your own, and score away. Backed by `POST /api/passage/score` and `POST /api/passage/window` — unauthenticated, rate-limited to 30 calculations per IP per 10 minutes (each call counts once). Logged-in owners get the same thing per boat, with the hull data from the boat profile.
+**One page (`/kvalmeindeks`):** open to everyone. Pick a boat from a list of ~20 common types on the Norwegian coast (Folkebåt to Colin Archer, with hull data filled in) or type your own, and score away. Backed by `POST /api/passage/score` and `POST /api/passage/window` — unauthenticated, rate-limited to 30 calculations per IP per 10 minutes (each call counts once). Logged-in owners get their own boats in the same list, with the hull data from the boat profile, plus their saved passages and alerts.
 
 It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move alike, and people vary enormously. Use it to compare departure times and routes — and to decide who gets the helm.
 
@@ -205,7 +205,7 @@ It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move 
 - **Your passage on the scale** — when a passage is scored, a magenta buoy floats on its band's line (*Eksempelturen 5,9*, *Din tur 3,2*); tap it to jump to the full result. Coming back later, the last saved result shows as an outlined buoy until you recalculate
 - **Its own type** — the page is set in [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), the house face of a Norwegian newspaper group, with plain sentence-case labels instead of mono capitals. The app behind the login keeps the sea-chart system as it is
 - **Quieter everywhere else** — no navy hero block, no badge chips, no three-card feature grid. *Slik regnes det ut* and *Hvorfor dette finnes* are plain paragraphs in two columns
-- **Results without the card kit** — the answer comes first, set like one line of the scale: *5,9 Ubehagelig* on a waterline in the band colour, heeled as far as that band lists, then the band's one-liner, the worst hour and the tide in plain sentences. Below it, hairline-separated sections in the order you'd ask: the crew, the best departure in the next 48 h, what drives the score, and the route hour by hour (the full table behind *Vis time for time*). Same on the boat page
+- **Results without the card kit** — the answer comes first, set like one line of the scale: *5,9 Ubehagelig* on a waterline in the band colour, heeled as far as that band lists, then the band's one-liner, the worst hour and the tide in plain sentences. Below it, hairline-separated sections in the order you'd ask: the crew, the best departure in the next 48 h, what drives the score, and the route hour by hour (the full table behind *Vis time for time*).
 
 ---
 
@@ -462,7 +462,7 @@ poor-sophie/
 │   │   ├── sw.js               # Service worker: offline app shell, push alerts
 │   │   └── icons/              # App icons (any, maskable, apple-touch, favicon)
 │   ├── src/
-│   │   ├── pages/              # Route-level components (Landing.jsx and Passage.jsx are lazy-loaded — Leaflet is heavy)
+│   │   ├── pages/              # Route-level components (Landing.jsx is lazy-loaded — Leaflet is heavy)
 │   │   ├── components/
 │   │   │   ├── passage/        # Planner, map, results, departure strip, crew, place search, share, saved passages, alert bell
 │   │   │   ├── sensors/        # Sensor page and /monitor: readings, forecast, all unit conversion (units.js)
@@ -489,7 +489,7 @@ poor-sophie/
 ├── docs/                       # Sensor plan and background; signalk-oppsett.md is the on-board guide, in Norwegian
 ├── scripts/                    # setup-labels.sh, simulate-boat.mjs (a pretend boat, localhost only)
 ├── design/                     # Sea-chart design system: tokens.json, rules, component guidelines + previews
-├── .github/workflows/          # calm-passage-alerts.yml — runs the alert check every 3 h; secrets.yml — gitleaks on every PR
+├── .github/workflows/          # calm-passage-alerts.yml — runs the alert check every 3 h; secrets.yml — gitleaks on every PR; tests.yml — tests and build on main every night
 └── vercel.json                 # Vercel services config (frontend + backend)
 ```
 
@@ -555,7 +555,7 @@ poor-sophie/
 
 **Calm-passage alerts:**
 - The GitHub Action calls `/api/watches/run` every 3 h. `services/watches.js` takes watched passages oldest-checked first within a 45 s budget, rescores each with the departure-window model, and `decide()` picks the calmest departure at or under the threshold that's at least an hour away — never one it already announced (±3 h)
-- `services/push.js` sends to every device the owner subscribed; subscriptions the push service reports gone (404/410) are deleted. The alert opens `/boats/:id/passage?trip=<id>`
+- `services/push.js` sends to every device the owner subscribed; subscriptions the push service reports gone (404/410) are deleted. The alert opens `/boats/:id/passage?trip=<id>`, which redirects to `/kvalmeindeks`
 - Vercel Cron could replace the Action (the endpoint also accepts `GET` and `CRON_SECRET`), but the Hobby plan only allows daily runs
 
 **Offline and caching:**

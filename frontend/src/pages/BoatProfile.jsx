@@ -101,7 +101,7 @@ export default function BoatProfile() {
                 {t('chat.title')}
               </Link>
               <Link
-                to={`/boats/${id}/passage`}
+                to={`/kvalmeindeks?boat=${id}`}
                 className="border border-line bg-surface text-ink px-4 py-2 rounded-lg text-sm font-medium hover:bg-shallow hover:border-shallow transition-colors flex items-center gap-1.5"
               >
                 <Waves size={16} strokeWidth={1.75} aria-hidden="true" />

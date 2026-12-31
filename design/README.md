@@ -73,7 +73,7 @@ The front page at `/` (`pages/Home.jsx`) is a drawing and three links. A sloop c
 
 ## The result
 
-Applies to both the landing page and the boat page (`components/passage/PassageResults.jsx`):
+Applies to the result at `/kvalmeindeks` (`components/passage/PassageResults.jsx`):
 
 - The answer first, set as one line from the scale: score and band name on a waterline in the band colour, heeled as much as the band (`.verdict` in `index.css`, angle from `BAND_HEEL`). Below it: the band's one-liner, then the worst hour and the tide as plain sentences.
 - No cards. The rest is sections divided by `line` hairlines, with the heading on the left on wide screens (`ResultSection`). Order: the crew, best departure, what drives the score, along the route.

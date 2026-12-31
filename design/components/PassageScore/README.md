@@ -1,6 +1,6 @@
 # PassageScore
 
-The result after «Beregn» ("Calculate") (`frontend/src/components/passage/PassageResults.jsx`), the same on the landing page and the boat page.
+The result after «Beregn» ("Calculate") (`frontend/src/components/passage/PassageResults.jsx`) on `/kvalmeindeks`.
 
 - The answer first, as one line from the landing page scale: the score and the band name in `display`, in `ink`, on a 6px waterline in the band colour. The line heels as much as the band (0° for flat calm to 8° for stay ashore, `BAND_HEEL` in `bands.js`). The colour lives in the line, not in the number.
 - Above it: time and distance as a sentence («man. 00:00 til 03:00. 16,6 nm på 3,0 timer.», "Mon 00:00 to 03:00. 16.6 nm in 3.0 hours.").

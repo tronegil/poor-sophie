@@ -518,7 +518,7 @@ poor-sophie/
 - Documents are truncated per-item at 20,000 chars and total at 80,000 chars to stay well within Claude's context window
 
 **Frontend routing:**
-- `/` — public front page for Poor Sophie (`pages/Home.jsx`): a sailboat and two links, your boats (through the login) and the seasickness score; old share links (`/?r=…`) redirect to `/kvalmeindeks`
+- `/` — public front page for Poor Sophie (`pages/Home.jsx`): a sailboat and three links, your boats and the readings on board (both through the login) and the seasickness score; old share links (`/?r=…`) redirect to `/kvalmeindeks`
 - `/kvalmeindeks` — public seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
 - `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/monitor`, `/skjerm`, `/settings`, `/admin` are behind `ProtectedRoute` as before
 - Unknown paths go to `/`

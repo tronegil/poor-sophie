@@ -506,9 +506,10 @@ export default {
     footerAbout: 'Go to Poor Sophie',
   },
   home: {
-    docTitle: 'Poor Sophie — your boats and the seasickness score',
+    docTitle: 'Poor Sophie — your boats, on board and the seasickness score',
     navLabel: 'Where to?',
     boats: { h: 'My boats', p: 'Maintenance, wiki and Gunnar.' },
+    onboard: { h: 'On board', p: 'Power, weather and readings from the boat.' },
     score: { h: 'Seasickness score', p: 'Sail when the sea is kindest.' },
   },
 };

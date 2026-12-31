@@ -506,9 +506,10 @@ export default {
     footerAbout: 'Gå til Poor Sophie',
   },
   home: {
-    docTitle: 'Poor Sophie — båtene dine og kvalmescore',
+    docTitle: 'Poor Sophie — båtene dine, om bord og kvalmescore',
     navLabel: 'Hvor vil du?',
     boats: { h: 'Mine båter', p: 'Vedlikehold, wiki og Gunnar.' },
+    onboard: { h: 'Om bord', p: 'Strøm, vær og målinger fra båten.' },
     score: { h: 'Kvalmescore', p: 'Reis når havet er snillest.' },
   },
 };

@@ -7,14 +7,15 @@ import Wordmark from '../components/brand/Wordmark';
 
 export const INDEX_PATH = '/kvalmeindeks';
 
-// Signed out, /dashboard sends you to the login, which returns you to your boats.
+// Signed out, /dashboard and /monitor send you to the login, which always lands on your boats.
 const LINKS = [
   { key: 'boats', to: '/dashboard' },
+  { key: 'onboard', to: '/monitor' },
   { key: 'score', to: INDEX_PATH },
 ];
 
-// Public front page for Poor Sophie: a sailboat and two ways on, your boats and
-// the seasickness score. The score has its own page at INDEX_PATH; old share
+// Public front page for Poor Sophie: a sailboat and three ways on: your boats, the
+// readings from on board and the seasickness score. The score has its own page at INDEX_PATH; old share
 // links (`/?r=…`) are sent there.
 export default function Home() {
   const { t, i18n } = useTranslation();
@@ -52,11 +53,11 @@ export default function Home() {
         </div>
 
         <nav aria-label={t('home.navLabel')} className="-mt-px bg-deep text-deep-on">
-          <ul className="max-w-4xl mx-auto px-4 sm:px-8 pt-4 pb-10 sm:pb-14 grid sm:grid-cols-2 gap-x-12">
+          <ul className="max-w-4xl mx-auto px-4 sm:px-8 pt-4 pb-10 sm:pb-14 grid md:grid-cols-3 gap-x-10">
             {LINKS.map(({ key, to }) => (
               <li key={key}>
                 <Link to={to} className="group block border-t border-deep-on/30 hover:border-deep-on py-5 transition-colors focus-visible:outline-deep-on">
-                  <span className="flex items-center justify-between gap-3 font-display font-bold tracking-tight text-2xl sm:text-3xl">
+                  <span className="flex items-center justify-between gap-3 font-display font-bold tracking-tight text-2xl">
                     {t(`home.${key}.h`)}
                     <ArrowRight size={24} strokeWidth={1.75} className="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                   </span>

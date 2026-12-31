@@ -43,7 +43,6 @@ export default {
     keelType: 'Keel',
     hull: { monohull: 'Monohull', catamaran: 'Catamaran', trimaran: 'Trimaran' },
     keel: { fin: 'Fin keel', long: 'Long keel', bilge: 'Bilge keels', lifting: 'Lifting keel', centerboard: 'Centreboard' },
-    passage: 'Seasickness',
   },
   settings: {
     title: 'Settings',

@@ -59,7 +59,8 @@ control anything on the boat.
 
 ## The dashboard
 
-The page is at `/boats/:id/sensors`, with a "Sensors" button on the boat page. Only the owner sees it, also
+The readings are at `/monitor`, reached from "Om bord" on the front page. The older page at
+`/boats/:id/sensors` still works but nothing links to it. Only the owner sees them, also
 when the boat is public, because the position shows where the boat is and whether anyone is on board.
 
 Order on the page, most important first:

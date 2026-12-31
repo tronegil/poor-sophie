@@ -5,6 +5,7 @@ const { authenticate } = require('../middleware/auth');
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 
+const MODEL = 'claude-sonnet-5-6';
 const MAX_HISTORY = 20;
 const MAX_DOC_CHARS = 20000;
 const MAX_TOTAL_DOC_CHARS = 80000;
@@ -25,7 +26,7 @@ router.get('/messages', authenticate, async (req, res) => {
 
   const { rows } = await pool.query(
     `SELECT id, role, content, created_at FROM chat_messages
-     WHERE boat_id = $1 AND user_id = $2 ORDER BY created_at ASC`,
+     WHERE boat_id = $1 AND user_id = $2 ORDER BY created_at ASC, role DESC`, // a question and its answer share a timestamp
     [req.params.boatId, req.user.id]
   );
   res.json(rows);
@@ -109,7 +110,7 @@ ${maintenanceContext}`;
   const { rows: history } = await pool.query(
     `SELECT role, content FROM chat_messages
      WHERE boat_id = $1 AND user_id = $2
-     ORDER BY created_at DESC LIMIT $3`,
+     ORDER BY created_at DESC, role ASC LIMIT $3`,
     [req.params.boatId, req.user.id, MAX_HISTORY]
   );
   const messages = [
@@ -120,12 +121,15 @@ ${maintenanceContext}`;
   let reply;
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-5',
-      max_tokens: 1024,
+      model: MODEL,
+      max_tokens: 8000, // the model always thinks first, and that counts too
+      output_config: { effort: 'low' }, // keeps the answer well inside the 60 s limit
       system: systemPrompt,
       messages,
     });
-    reply = response.content[0].text;
+    // Thinking blocks come before the text, and a refusal may have no text at all
+    reply = response.content.filter(b => b.type === 'text').map(b => b.text).join('').trim();
+    if (!reply || response.stop_reason === 'refusal') throw new Error(`no answer (${response.stop_reason})`);
   } catch (err) {
     console.error('Anthropic API error:', err.message);
     return res.status(502).json({ error: 'AI service unavailable' });

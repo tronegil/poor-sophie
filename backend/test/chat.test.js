@@ -13,7 +13,11 @@ const fakePool = {
     if (sql.includes('FROM boats')) return { rows: [{ user_id: 'u1', name: 'Miss Sophie', type: 'Compromis 888', year: 1987 }] };
     if (sql.includes('FROM wiki_items') || sql.includes('FROM maintenance_logs')) return { rows: [] };
     if (sql.includes('FROM chat_messages')) {
-      return { rows: [{ role: 'assistant', content: 'Ahoy.' }, { role: 'user', content: 'Hello' }] }; // newest first
+      // Both rows have the same created_at, so only the second sort key can order them
+      const [, dir] = sql.match(/ORDER BY created_at (?:ASC|DESC), role (ASC|DESC)/) ?? [];
+      const rows = [{ role: 'assistant', content: 'Ahoy.' }, { role: 'user', content: 'Hello' }];
+      if (!dir) return { rows: sql.includes('DESC LIMIT') ? rows.reverse() : rows }; // unordered: the wrong way round
+      return { rows: dir === 'ASC' ? rows : rows.reverse() };
     }
     if (sql.includes('INSERT INTO chat_messages')) { saved.push(p); return { rows: [] }; }
     throw new Error(`Unexpected query: ${sql}`);
@@ -25,7 +29,7 @@ let answer; // what the fake API returns next: { status, body }
 let sent;   // the last request body it received
 const listen = server => new Promise(done => server.listen(0, '127.0.0.1', () => done(`http://127.0.0.1:${server.address().port}`)));
 
-let api, app, ask;
+let api, app, ask, list;
 test.before(async () => {
   api = http.createServer((req, res) => {
     let raw = '';
@@ -49,6 +53,7 @@ test.before(async () => {
   ask = message => fetch(`${base}/boats/b1/chat/messages`, {
     method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ message }),
   });
+  list = () => fetch(`${base}/boats/b1/chat/messages`, { headers: { cookie } }).then(res => res.json());
 });
 test.after(() => { api.close(); app.close(); });
 test.beforeEach(() => { saved = []; });
@@ -70,8 +75,14 @@ test('sends the history oldest first and ends with the new question', async () =
   answer = message([{ type: 'text', text: 'Aye.' }]);
   await ask('Ready?');
   assert.deepEqual(sent.messages.map(m => `${m.role}: ${m.content}`), ['user: Hello', 'assistant: Ahoy.', 'user: Ready?']);
-  // Sonnet 5.6 rejects these
-  for (const key of ['temperature', 'top_p', 'top_k']) assert.equal(key in sent, false);
+  assert.equal(sent.model, 'claude-sonnet-5-6');
+  assert.equal(sent.max_tokens, 8000); // room for the thinking as well
+  // Sonnet 5.6 rejects sampling parameters and most thinking settings
+  assert.deepEqual(Object.keys(sent).sort(), ['max_tokens', 'messages', 'model', 'output_config', 'system']);
+});
+
+test('lists a question before its answer', async () => {
+  assert.deepEqual((await list()).map(m => m.role), ['user', 'assistant']);
 });
 
 test('a refusal, or thinking that used up the limit, is an error and is not saved', async () => {

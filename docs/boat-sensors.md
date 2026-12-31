@@ -1,42 +1,47 @@
-# Båten og sensorene – bakgrunn for Poor Sophie-dashbordet
+# The boat and its sensors: background for the sensor dashboard
 
-Les denne filen når du jobber med sensordashbordet, Signal K, Victron eller dataflyten fra båten.
+Read this when working on the sensor dashboard, Signal K, Victron or the data flow from the boat.
 
-## Maskinvare (alt på NMEA 2000-backbone)
-- Victron Cerbo GX med Venus OS Large – batteri, sol, landstrøm, tanker. Også tilgjengelig via VRM API.
-- Raymarine vindsensor – TWS, TWA, TWD, AWS, AWA
-- Raymarine tridata – dybde, sjøtemperatur, fart gjennom vann
-- GPS – posisjon, SOG, COG
-- Kompass – kurs (heading)
-- Raymarine Axiom+ (Android) og Orca Core
-- Autopilot: Raymarine Evolution – EV-1 Sensor Core (E70096) + p70 betjeningspanel, på SeaTalkng. Drivenhet ikke bekreftet (sannsynligvis reimdrevet rattpilot).
+## Hardware (everything on the NMEA 2000 backbone)
+- Victron Cerbo GX with Venus OS Large: battery, solar, shore power, tanks. Also available through the VRM API.
+- Raymarine wind sensor: TWS, TWA, TWD, AWS, AWA
+- Raymarine tridata: depth, sea temperature, speed through water
+- GPS: position, SOG, COG
+- Compass: heading
+- Raymarine Axiom+ (Android) and Orca Core
+- Autopilot: Raymarine Evolution, EV-1 Sensor Core (E70096) + p70 control head, on SeaTalkng. Drive unit not confirmed (probably a belt-driven wheel pilot).
+- Raspberry Pi at the chart table: composes the screens shown there. Its software belongs to Båt prosjekt, not this repository.
 
-## Avtalt arkitektur
-Signal K-server på Cerbo GX (Venus OS Large) → Tailscale (sikker fjerntilgang) → Poor Sophie (React/Vite/Tailwind, Express, Neon Postgres, hostet på Vercel).
+## How data reaches Poor Sophie
 
-To veier for data:
-1. **Push fra båten:** avlesninger sendes til Poor Sophie ca. hvert 30. sekund og lagres i en `sensor_readings`-tabell. Gir historikk og "siste kjente verdi" når båten er offline.
-2. **Live-strøm:** WebSocket direkte mot Signal K når enheten som viser dashbordet er på Tailscale.
+| Way | Sender | In the app |
+|---|---|---|
+| VRM portal (in use since 25 December 2026) | The Cerbo already reports to Victron; the backend reads it (`services/vrm.js`) | `/monitor` and `/boats/:id/sensors` |
+| Screens | The Raspberry Pi pushes to `POST /api/screen/ingest` | `/skjerm` |
+| Signal K plugin (built, not installed on the Cerbo) | `boat/signalk-poor-sophie` pushes to `POST /api/sensors/ingest` | The same pages as VRM; the newest reading wins |
+| Live stream (planned, phase 4) | WebSocket straight to Signal K over Tailscale | Not built |
 
-Endringer i eksisterende app skal være minimale: ny tabell `sensor_readings`, ny backend-rute `/sensors`, ny side `Sensors.jsx`.
+VRM has no wind, depth or speed until the instruments are connected to the Cerbo, and we don't read tanks or
+shore power from it. Keep changes to the rest of the app small when working on this.
+Plan and status: [sensors-plan.md](sensors-plan.md).
 
-## Signal K – det viktigste å vite
-- REST: `http://<cerbo-tailscale-navn>:3000/signalk/v1/api/vessels/self`
-- WebSocket: `ws://<cerbo-tailscale-navn>:3000/signalk/v1/stream?subscribe=none` (abonner deretter på stiene under)
-- **Alle verdier er SI-enheter og må konverteres før visning:**
-  - fart: m/s → knop (× 1,94384)
-  - vinkler og kurs: radianer → grader
-  - temperatur: Kelvin → °C (− 273,15)
-  - prosent/nivå: 0–1 → 0–100 %
-  - dybde: meter (ok som den er)
+## Signal K: what matters most
+- REST: `http://<cerbo-tailscale-name>:3000/signalk/v1/api/vessels/self`
+- WebSocket: `ws://<cerbo-tailscale-name>:3000/signalk/v1/stream?subscribe=none` (then subscribe to the paths below)
+- **Every value is in SI units and must be converted before it is shown:**
+  - speed: m/s → knots (× 1.94384)
+  - angles and headings: radians → degrees
+  - temperature: Kelvin → °C (− 273.15)
+  - percentage/level: 0–1 → 0–100 %
+  - depth: metres (fine as it is)
 
-### Aktuelle stier (de nøyaktige navnene sjekkes mot vår egen server)
-- Navigasjon: `navigation.position`, `navigation.speedOverGround`, `navigation.courseOverGroundTrue`, `navigation.headingMagnetic`, `navigation.speedThroughWater`
-- Dybde/vann: `environment.depth.belowTransducer`, `environment.water.temperature`
-- Inne (RuuviTag): `environment.venus.<id>.temperature`, `.humidity`, `.name` (eller `environment.inside.*` hvis giveren er flyttet dit)
-- Vind: `environment.wind.speedApparent`, `environment.wind.angleApparent`, `environment.wind.speedTrue`, `environment.wind.angleTrueWater`, `environment.wind.directionTrue`
-- Strøm: `electrical.batteries.<id>.voltage`, `.current`, `.capacity.stateOfCharge`, `electrical.solar.<id>.*`, `tanks.<type>.<id>.currentLevel`
+### Paths in use (check the exact names against our own server)
+- Navigation: `navigation.position`, `navigation.speedOverGround`, `navigation.courseOverGroundTrue`, `navigation.headingMagnetic`, `navigation.speedThroughWater`
+- Depth/water: `environment.depth.belowTransducer`, `environment.water.temperature`
+- Inside (RuuviTag): `environment.venus.<id>.temperature`, `.humidity`, `.name` (or `environment.inside.*` if the sensor has been moved there)
+- Wind: `environment.wind.speedApparent`, `environment.wind.angleApparent`, `environment.wind.speedTrue`, `environment.wind.angleTrueWater`, `environment.wind.directionTrue`
+- Power: `electrical.batteries.<id>.voltage`, `.current`, `.capacity.stateOfCharge`, `electrical.solar.<id>.*`, `tanks.<type>.<id>.currentLevel`
 
-## Sikkerhet
-- Signal K skal **aldri** være åpen mot internett. Bare via Tailscale.
-- Push-ruten på Poor Sophie skal kreve en hemmelig nøkkel (lagret som miljøvariabel i Vercel, aldri i koden).
+## Security
+- Signal K must **never** be open to the internet. Only through Tailscale.
+- The push routes on Poor Sophie require a secret key (an environment variable in Vercel, never in the code).

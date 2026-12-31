@@ -33,12 +33,16 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Issues come from the forms in `.github/ISSUE_TEMPLATE/` (Feature, Bug,
   Chore). Labels: `agent-ready` (complete enough to start), `needs-clarification`
   (ask on the issue first), `ui` (changes how the app looks).
+- **Everything written is in English:** code, comments, commit messages, branch
+  names, issues, PRs and docs. Exceptions: text shown to the user (goes through
+  i18n, in both languages; the Signal K plugin's own messages are Norwegian only)
+  and `docs/signalk-oppsett.md`, the guide Tron follows on board. Conversation with Tron is in Norwegian.
 - **Never push to `main`.** Work on a branch and open a PR. GitHub doesn't
   enforce this here (no branch protection on the free plan), so it is up to us.
 - **Auto-commit.** Commit your own changes automatically whenever a piece of
   work is done and verified (tests pass / it runs) — don't wait to be asked.
-  Commit message: a short summary line in Norwegian (max ~60 characters,
-  imperative, e.g. "Legg til sensorside"), a blank line, then 1–3 bullet
+  Commit message: a short summary line in English (max ~60 characters,
+  imperative, e.g. "Add the sensor page"), a blank line, then 1–3 bullet
   lines on what changed and why. Commit small and often. If we are on `main`,
   create a branch first (never commit to `main`). Pushing the branch is fine;
   merging follows the vibe mode rules above. Never commit secrets
@@ -95,6 +99,7 @@ psql $DATABASE_URL -f backend/db/schema.sql
 - `/kvalmeindeks` — public seasickness index page (`pages/Landing.jsx`): the seasickness index for anonymous users, calls `POST /api/passage/score` and `/window` (no auth, IP rate-limited in `routes/publicPassage.js`). First visit with no saved route opens a scored example (`EXAMPLE_TRIP`, Tananger → Skudeneshavn). Its footer links back to `/`. It has its own look on top of the colour tokens — Schibsted Grotesk, plain labels, the tilting band scale (`components/landing/HeelScale.jsx`) as hero — all scoped under `.kv` in `pages/landing.css`; don't let it leak into the app.
 - `/login` — public, redirects to `/dashboard` if already authed
 - `/boats/public/:id` — public shareable boat view (no auth required)
+- `/monitor` — the sensor readings of your own boat at a short address (`pages/Monitor.jsx` renders `Sensors` with `MonitorReadings`); `/skjerm` — the chart-table screens. Both behind login
 - Everything else — wrapped in `ProtectedRoute` → `NavLayout` (Navbar + `<Outlet>`)
 
 ### Key conventions
@@ -106,21 +111,22 @@ psql $DATABASE_URL -f backend/db/schema.sql
 - Passage planner UI lives in `components/passage/` (`PassagePlanner` owns route/time/speed state and the departure window, `PassageMap` handles drawing — start and destination pins and via dots, all draggable, on-map hints — `RouteStops` is the start / via / destination list above the map (Fra/Via/Til in the Norwegian UI) (search, replace, remove, reverse), `routeEdit.js` holds the pure editing rules (a tap fills the start, then the destination, then inserts a via point where it adds the least distance), `DepartureStrip` shows the 48 h best-departure bars, `ShareTrip` + `shareLink.js` build and parse the share link — `/kvalmeindeks?r=lat,lon;…&t=ISO&s=kn&b=presetId` or `b=custom&loa=&disp=&hull=&keel=&n=` — which `Landing` reads once on load and auto-scores, `PassageResults` renders the score and the crew card (`crew.js`: crew multipliers on ISO 2631 MSI and advice tiers), `PlaceSearch` queries `GET /api/places` (`routes/places.js`, cached proxy to Geonorge stedsnavn); editing keeps the last result visible but marked stale); both the boat page and the landing page compose these. Boat presets for the public picker are in `components/passage/boatPresets.js`
 - Default language is Norwegian for `nb/nn/no` browsers, else English (`i18n/index.js`)
 - Design system lives in `design/` (`tokens.json` = source of truth, `design/README.md` = rules) and is mirrored in `frontend/src/theme.css` (per-theme CSS variables: light by default, dark via the OS or `data-theme="dark"`, choice in `src/theme.js`) exposed through `frontend/tailwind.config.js` — never hard-code hex or `bg-white`, or the dark theme breaks. Use the named tokens (`bg-paper`, `bg-surface`, `border-line`, `text-ink`/`text-ink-muted`, `bg-deep text-deep-on` for primary buttons, `text-magenta` for links/accent, `band-*` only for the seasickness score via `bandColor`/`bandInk` in `components/passage/bands.js`), `.label-mono` for field labels, `.data` for measurements, Lucide icons — no emoji. Brand pieces: `components/brand/` (`Wordmark`, `ChartTile`, `Isobaths`)
-- Sensor dashboard (`pages/Sensors.jsx`, plan in `docs/sensors-plan.md`): the boat pushes to `POST /api/sensors/ingest` (Bearer `SENSOR_INGEST_SECRET`, writes only to `SENSOR_BOAT_ID`), `services/sensors.js` drops unknown paths and impossible values, `sensor_readings` stores SI units, and `components/sensors/units.js` does every conversion. Reading is owner only, also for public boats. The sender is a Signal K plugin, `boat/signalk-poor-sophie/` (read-only, no dependencies, tested in `backend/test/boatPlugin.test.js`); its paths must match `services/sensors.js`. Try it locally with `scripts/simulate-boat.mjs`
+- Sensor dashboard (`pages/Sensors.jsx`, plan in `docs/sensors-plan.md`): the readings come from Victron's VRM portal (`services/vrm.js`, read-only, cached for a minute, `VRM_ACCESS_TOKEN` + `VRM_INSTALLATION_ID`, only for `SENSOR_BOAT_ID`), which has no wind, depth or speed yet. `GET /api/boats/:id/sensors/latest` returns the newer of VRM and what the boat has pushed itself. The boat can push to `POST /api/sensors/ingest` (Bearer `SENSOR_INGEST_SECRET`, writes only to `SENSOR_BOAT_ID`), `services/sensors.js` drops unknown paths and impossible values, `sensor_readings` stores SI units, and `components/sensors/units.js` does every conversion. Reading is owner only, also for public boats. The sender is a Signal K plugin, `boat/signalk-poor-sophie/` (not installed on the Cerbo yet; read-only, no dependencies, tested in `backend/test/boatPlugin.test.js`); its paths must match `services/sensors.js`. Try it locally with `scripts/simulate-boat.mjs`
+- Monitor (`/monitor`, `components/sensors/MonitorReadings.jsx`): four groups (power, environment, weather, sailing data), each split into measured (from the boat) and forecast. The forecast comes from `GET /api/boats/:id/forecast` (`services/forecast.js`): Yr for weather, BarentsWatch for waves and current when `BARENTSWATCH_CLIENT_ID`/`_SECRET` are set, otherwise MET's ocean forecast
 - Screens from the boat (`/skjerm`, `pages/Screens.jsx`): the Raspberry Pi at the chart table pushes its composed screens to `POST /api/screen/ingest` (Bearer `SCREEN_INGEST_SECRET`, writes only to `SENSOR_BOAT_ID`), `services/screen.js` checks the shape of every brick, `boat_screens` keeps one row per boat and `components/screen/Brick.jsx` lays them out. Owner only, also for public boats: the map shows where the boat is. The Pi sends every minute under way and every 30 min in harbour, so the database can sleep
 - Calm-passage alerts: bell on a saved passage (`WatchTrip`, `src/push.js`) → `PUT /api/boats/:id/trips/:tripId/watch` + `POST /api/push/subscriptions`; `.github/workflows/calm-passage-alerts.yml` calls `POST /api/watches/run` (Bearer `WATCH_CRON_SECRET`) every 3 h → `services/watches.js` (`decide` / `message` / `runWatches`, 45 s budget) → `services/push.js` (VAPID env). `sw.js` shows the alert and opens `/boats/:id/passage?trip=<id>`, which `pages/Passage.jsx` opens
 - PWA: `public/manifest.webmanifest`, `public/icons/`, `public/sw.js` (registered in `main.jsx`, production only). The worker never caches `/api` or map tiles; bump `VERSION` in `sw.js` when its caching rules change. The planner keeps the last result per page in `localStorage` (`<storageKey>:last`) and shows it marked as old on return or offline
 - Secrets only in `backend/.env` (never committed); `.env.example` holds placeholders only. CI scans every PR for secrets with gitleaks (default rules plus `.gitleaks.toml`, which adds database URLs with a password). Placeholders like `user:password@localhost` pass
 - Public vs private boats: `GET /api/boats/:id` checks `is_public`; private boats require a valid JWT cookie belonging to the owner
 
-## Sensordashbord
-- Les docs/boat-sensors.md når vi jobber med sensorer, Signal K, Victron eller autopilot.
-- Les docs/sensors-plan.md (når den finnes) før du bygger noe på dashbordet.
-- Signal K-verdier er SI-enheter – konverter alltid før visning.
-- Jeg er ikke profesjonell utvikler: forklar enkelt, og spør før valg som koster penger eller ikke kan angres.
+## Sensor dashboard
+- Read `docs/boat-sensors.md` when working with sensors, Signal K, Victron or the autopilot.
+- Read `docs/sensors-plan.md` before building anything on the dashboard.
+- Signal K values are in SI units: always convert before showing them.
+- Tron is not a professional developer: explain simply, and ask before choices that cost money or can't be undone.
 
 ### Database
-Single schema file: `backend/db/schema.sql` (idempotent — re-run it after pulling). Core tables `users` and `boats`, plus maintenance, wiki, chat and `trips` (saved passages per boat, `routes/trips.js`). UUIDs via `pgcrypto`. No ORM — raw `pg` pool queries.
+Single schema file: `backend/db/schema.sql` (idempotent — re-run it after pulling). Core tables `users` and `boats`, plus maintenance, wiki, chat, `trips` (saved passages per boat, `routes/trips.js`), `push_subscriptions`, `sensor_readings` and `boat_screens`. UUIDs via `pgcrypto`. No ORM — raw `pg` pool queries.
 
 ### Vercel deployment
 - Root `vercel.json` uses Vercel **services**: `frontend` (Vite, SPA fallback to `index.html`) and `backend` (Express, `server.js`, 60 s maxDuration). Top-level rewrites send `/api/*` to the backend and everything else to the frontend.

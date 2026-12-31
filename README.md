@@ -1,6 +1,6 @@
 # ⛵ Poor Sophie
 
-> *A public seasickness index for the Norwegian coast — and, behind a small link in the footer, a full-stack web app for managing, maintaining, and having deeply philosophical conversations with your sailboat.*
+> *A full-stack web app for managing, maintaining, and having deeply philosophical conversations with your sailboat — and a public seasickness index for the Norwegian coast.*
 
 Built with love, frustration, and an unhealthy number of late nights for **Miss Sophie** — a 1987 Compromis 888 who has survived more deferred maintenance than any boat deserves, and is now finally getting the digital infrastructure she's owed.
 
@@ -12,9 +12,9 @@ If you've ever stood on a dock in the rain, trying to remember whether you winte
 
 Two things sharing one deployment:
 
-**🤢 Kvalmeindeks (the Seasickness Index)** — the public front page at `/`. Anyone can plot a passage on the sea chart (or search for *Tau* and *Skudeneshavn*), pick a boat type, departure and speed, and get a 0–10 seasickness index for the whole trip, hour by hour — plus **the calmest departure in the next 48 hours**, **how much of your crew will be sick and what to do about it**, and a link to **send the whole thing to the crew**. No account, no login. Installs on your phone as an app, works in Dag (light) and Natt (dark), Norwegian by default, English on a click.
+**🤢 Kvalmeindeks (the Seasickness Index)** — public, at `/kvalmeindeks`. Anyone can plot a passage on the sea chart (or search for *Tau* and *Skudeneshavn*), pick a boat type, departure and speed, and get a 0–10 seasickness index for the whole trip, hour by hour — plus **the calmest departure in the next 48 hours**, **how much of your crew will be sick and what to do about it**, and a link to **send the whole thing to the crew**. No account, no login. Installs on your phone as an app, works in Dag (light) and Natt (dark), Norwegian by default, English on a click.
 
-**⛵ Poor Sophie** — the boat management platform behind the discreet *Log in* link in the footer. It combines:
+**⛵ Poor Sophie** — the boat management platform. Its front page is `/`, and the app itself is behind the login, apart from boats you choose to share. It combines:
 
 - 🔐 **Authentication** — Google login, no passwords to lose
 - ⛵ **Boat profiles** — your fleet, publicly shareable if you're brave
@@ -23,6 +23,7 @@ Two things sharing one deployment:
 - 🧭 **Gunnar Fokkeslask** — your AI first mate, Chief Officer of Not-Sinking
 - 🤢 **Seasickness Score** — plot a passage on the sea chart and find out, in advance, who's going to need the bucket
 - 🔔 **Saved passages with calm-weather alerts** — your regular routes one tap away, and a push alert when the next 48 hours hold a calm departure
+- 📡 **Is the boat all right?** — battery, solar, temperature and position from on board, next to the forecast, and the chart-table screens on your phone
 
 It runs in your browser, looks good on your phone, and won't judge you for the state of your bilge.
 
@@ -157,7 +158,7 @@ Plot a passage on a real nautical chart, pick a departure time and speed, and ge
 - An hour-by-hour timeline and table: waves, swell, wind, current, score
 - An ⓘ **"How is this calculated?"** dialog with the model explained in five steps, every data source linked, and the literature it leans on (ISO 2631-1; O'Hanlon & McCauley 1974; McCauley et al. 1976; Lawther & Griffin 1987)
 
-**Public front page (`/`):** the same tool, open to everyone. Pick a boat from a list of ~20 common types on the Norwegian coast (Folkebåt to Colin Archer, with hull data filled in) or type your own, and score away. Backed by `POST /api/passage/score` and `POST /api/passage/window` — unauthenticated, rate-limited to 30 calculations per IP per 10 minutes (each call counts once). Logged-in owners get the same thing per boat, with the hull data from the boat profile.
+**Public page (`/kvalmeindeks`):** the same tool, open to everyone. Pick a boat from a list of ~20 common types on the Norwegian coast (Folkebåt to Colin Archer, with hull data filled in) or type your own, and score away. Backed by `POST /api/passage/score` and `POST /api/passage/window` — unauthenticated, rate-limited to 30 calculations per IP per 10 minutes (each call counts once). Logged-in owners get the same thing per boat, with the hull data from the boat profile.
 
 It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move alike, and people vary enormously. Use it to compare departure times and routes — and to decide who gets the helm.
 
@@ -198,11 +199,25 @@ It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move 
 ### ✅ Phase 9 — A Front Page That Gets Seasick
 *The old one looked like every other landing page. This one lists.*
 
+> This is the seasickness index page. It was the front page until December 2026, when it moved to `/kvalmeindeks` and `/` became a plain page for Poor Sophie itself. Old share links still work.
+
 - **The scale is the hero** — the five bands, set big, each on a waterline in its band colour. *Blikkstille* sits level; every band after it heels further, until *Bli på land* has eight degrees of list. Hover a line and it rolls at its own amplitude (not with reduced motion on)
 - **Your passage on the scale** — when a passage is scored, a magenta buoy floats on its band's line (*Eksempelturen 5,9*, *Din tur 3,2*); tap it to jump to the full result. Coming back later, the last saved result shows as an outlined buoy until you recalculate
-- **Its own type** — the front page is set in [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), the house face of a Norwegian newspaper group, with plain sentence-case labels instead of mono capitals. The app behind the login keeps the sea-chart system as it is
+- **Its own type** — the page is set in [Schibsted Grotesk](https://fonts.google.com/specimen/Schibsted+Grotesk), the house face of a Norwegian newspaper group, with plain sentence-case labels instead of mono capitals. The app behind the login keeps the sea-chart system as it is
 - **Quieter everywhere else** — no navy hero block, no badge chips, no three-card feature grid. *Slik regnes det ut* and *Hvorfor dette finnes* are plain paragraphs in two columns
 - **Results without the card kit** — the answer comes first, set like one line of the scale: *5,9 Ubehagelig* on a waterline in the band colour, heeled as far as that band lists, then the band's one-liner, the worst hour and the tide in plain sentences. Below it, hairline-separated sections in the order you'd ask: the crew, the best departure in the next 48 h, what drives the score, and the route hour by hour (the full table behind *Vis time for time*). Same on the boat page
+
+---
+
+### ✅ Phase 10 — Is the Boat All Right?
+*For lying awake in bed, forty kilometres from the pontoon, listening to the wind.*
+
+- **Sensor page** (`/boats/:id/sensors`) — the latest reading from on board, most important first: when the boat was last heard from, battery and solar, temperature on board, position, wind, depth and speed, tanks. A sensor that is missing shows *–*, never 0. Battery, solar, temperature and humidity come from Victron's VRM portal; wind, depth, speed, tanks and shore power are not connected yet
+- **Monitor** (`/monitor`) — the same readings for your boat at an address you can remember, in four groups: power, environment, weather and sailing data. Each shows what is measured on board and what is forecast now, in 6 hours and in 24 hours (Yr, with waves and current from BarentsWatch)
+- **Screens** (`/skjerm`) — the screens at the chart table, on your phone. The Raspberry Pi on board sends them every minute under way and every half hour in harbour
+- **Owner only**, also when the boat is public: the position shows where the boat is and whether anyone is home
+
+The plan, and what comes next, is in [`docs/sensors-plan.md`](docs/sensors-plan.md).
 
 ---
 
@@ -245,7 +260,7 @@ Poor Sophie should look like a Norwegian sea chart: cool chart paper, deep navy 
 
 **The seasickness index page** (`/kvalmeindeks`) has its own type and layout on top of these colours: Schibsted Grotesk throughout, sentence-case labels, and the heel scale as the hero (`components/landing/HeelScale.jsx`, styles in `pages/landing.css`). Everything is scoped under `.kv`, so the shared passage components pick up the font there and nowhere else.
 
-**In the code** — colours are CSS variables per theme in `frontend/src/theme.css` (choice stored by `src/theme.js`, applied before first paint in `index.html`, picked with `components/brand/ThemePicker`), exposed through `frontend/tailwind.config.js` (`bg-paper`, `text-ink`, `bg-deep`, `text-magenta`, `bg-band-bucket`, `font-display`, `font-mono` …; font families are variables too — `--font-sans`, `--font-display`, `--font-mono` — so a page can swap them for its subtree; the old `ocean`/`slate` scales are remapped onto the same palette). `index.css` adds `.label-mono` and `.data`. Band colours live in `components/passage/bands.js` (`bandColor`, `bandInk`). Brand pieces are in `components/brand/` (`Wordmark`, `ChartTile`, `Isobaths`); icons are [Lucide](https://lucide.dev). Change a colour in `design/tokens.json` → update `theme.css` (and `bands.js` for bands). Full rules (in Norwegian): [`design/README.md`](design/README.md).
+**In the code** — colours are CSS variables per theme in `frontend/src/theme.css` (choice stored by `src/theme.js`, applied before first paint in `index.html`, picked with `components/brand/ThemePicker`), exposed through `frontend/tailwind.config.js` (`bg-paper`, `text-ink`, `bg-deep`, `text-magenta`, `bg-band-bucket`, `font-display`, `font-mono` …; font families are variables too — `--font-sans`, `--font-display`, `--font-mono` — so a page can swap them for its subtree; the old `ocean`/`slate` scales are remapped onto the same palette). `index.css` adds `.label-mono` and `.data`. Band colours live in `components/passage/bands.js` (`bandColor`, `bandInk`). Brand pieces are in `components/brand/` (`Wordmark`, `ChartTile`, `Isobaths`); icons are [Lucide](https://lucide.dev). Change a colour in `design/tokens.json` → update `theme.css` (and `bands.js` for bands). Full rules: [`design/README.md`](design/README.md).
 
 ---
 
@@ -431,6 +446,7 @@ psql $DATABASE_URL -f backend/db/schema.sql
 | `chat_messages` | Gunnar's conversation history, per user per boat |
 | `trips` | Saved passages per boat: name, waypoints, speed, crew — and the calm-passage alert (`watch_threshold`, when it was last checked and which departure was last announced) |
 | `push_subscriptions` | One row per device that allowed alerts (Web Push endpoint + keys) |
+| `sensor_readings` | Readings the boat has pushed itself, in SI units, one row per boat and time. Readings from VRM are not stored |
 | `boat_screens` | The latest screens from the Raspberry Pi, one row per boat, overwritten each time. Shown on `/skjerm`, owner only |
 
 ---
@@ -448,6 +464,8 @@ poor-sophie/
 │   │   ├── pages/              # Route-level components (Landing.jsx and Passage.jsx are lazy-loaded — Leaflet is heavy)
 │   │   ├── components/
 │   │   │   ├── passage/        # Planner, map, results, departure strip, crew, place search, share, saved passages, alert bell
+│   │   │   ├── sensors/        # Sensor page and /monitor: readings, forecast, all unit conversion (units.js)
+│   │   │   ├── screen/         # The bricks on /skjerm
 │   │   │   ├── landing/        # HeelScale: the index page's tilting 0–10 scale
 │   │   │   └── brand/          # Wordmark, ChartTile, Isobaths, ThemePicker, InstallApp
 │   │   ├── theme.css / theme.js   # Dag/Natt colour variables and the theme choice
@@ -459,15 +477,18 @@ poor-sophie/
 ├── backend/                    # Node.js + Express
 │   ├── server.js               # App entry point
 │   ├── src/
-│   │   ├── routes/             # auth, boats, maintenance, wiki, chat, passage, publicPassage, trips, places, push, watches
-│   │   ├── services/           # waves (OPeNDAP), met (api.met.no), tides (Kartverket), seasickness (the model), push, watches
+│   │   ├── routes/             # auth, boats, maintenance, wiki, chat, passage, publicPassage, trips, places, push, watches, sensors, forecast, screen, admin, users
+│   │   ├── services/           # waves (OPeNDAP), met (api.met.no), tides (Kartverket), seasickness (the model), push, watches, sensors, vrm (Victron), forecast, barentswatch, screen
 │   │   ├── middleware/         # JWT auth
 │   │   └── config/             # DB pool, Passport
 │   ├── test/                   # node --test, offline
 │   └── db/schema.sql           # Full DB schema, idempotent
 │
+├── boat/signalk-poor-sophie/   # Signal K plugin that can send readings from the boat (not installed yet)
+├── docs/                       # Sensor plan and background; signalk-oppsett.md is the on-board guide, in Norwegian
+├── scripts/                    # setup-labels.sh, simulate-boat.mjs (a pretend boat, localhost only)
 ├── design/                     # Sea-chart design system: tokens.json, rules, component guidelines + previews
-├── .github/workflows/          # calm-passage-alerts.yml — runs the alert check every 3 h
+├── .github/workflows/          # calm-passage-alerts.yml — runs the alert check every 3 h; secrets.yml — gitleaks on every PR
 └── vercel.json                 # Vercel services config (frontend + backend)
 ```
 
@@ -499,7 +520,7 @@ poor-sophie/
 **Frontend routing:**
 - `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the app does, login, and a link to the index; old share links (`/?r=…`) redirect to `/kvalmeindeks`
 - `/kvalmeindeks` — public seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
-- `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/settings`, `/admin` are behind `ProtectedRoute` as before
+- `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/monitor`, `/skjerm`, `/settings`, `/admin` are behind `ProtectedRoute` as before
 - Unknown paths go to `/`
 
 **Seasickness score:**

@@ -111,13 +111,17 @@ dark theme works for free.
 - Norwegian often runs longer than English: check that labels and buttons fit
   in both.
 
-## The landing page is different
+## The public pages
 
-`/` (`pages/Landing.jsx`) has its own typography and layout, scoped under `.kv`
-in `pages/landing.css`: Schibsted Grotesk throughout, plain sentence-case
+There are two public pages. `/` (`pages/Home.jsx`) presents the app in the
+ordinary design system, kept plain on purpose: text on `paper`, the `Wordmark`,
+one `deep` button, no hero surface, icons or cards.
+
+The seasickness index at `/kvalmeindeks` (`pages/Landing.jsx`) is the one that
+looks different. It has its own typography and layout, scoped under `.kv` in `pages/landing.css`: Schibsted Grotesk throughout, plain sentence-case
 labels, the tilting band scale (`components/landing/HeelScale.jsx`) as hero, no
 navy hero surface, no cards. Keep those styles inside `.kv` and don't bring
-them into the app. See "The landing page" in `design/README.md`.
+them into `/` or the app. See "The landing page" in `design/README.md`.
 
 ## The passage result
 

@@ -1,145 +1,156 @@
-# Plan for sensordashbordet
+# Plan for the sensor dashboard
 
-Skrevet 18. desember 2026. Bakgrunn og Signal K-stier: [boat-sensors.md](boat-sensors.md).
-Oppsett om bord: [signalk-oppsett.md](signalk-oppsett.md).
+Written 18 December 2026, last updated 31 December 2026. Background and Signal K paths:
+[boat-sensors.md](boat-sensors.md). Setup on board (in Norwegian): [signalk-oppsett.md](signalk-oppsett.md).
 
-> **Endret 25. desember 2026:** målingene hentes fra Victrons VRM-portal (`services/vrm.js`), ikke fra
-> en plugin om bord. Cerbo sender allerede dit, så ingenting må installeres i båten. Pluginen og
-> `POST /api/sensors/ingest` finnes fortsatt, og den nyeste avlesningen vises. VRM har ikke vind,
-> dybde og fart før instrumentene er koblet til Cerbo.
+> **Changed 25 December 2026:** the measurements come from Victron's VRM portal (`services/vrm.js`), not
+> from a plugin on board. The Cerbo already reports there, so nothing has to be installed on the boat.
+> The plugin and `POST /api/sensors/ingest` still exist, and the newest reading is shown. VRM has no wind,
+> depth or speed until the instruments are connected to the Cerbo, and we don't read tanks or shore power from it.
 
-## Målet
+> **Added 31 December 2026:** `/skjerm` shows the screens from the chart table on a phone. The Raspberry Pi
+> on board composes them and pushes them to `POST /api/screen/ingest`. It is separate from the phases below.
 
-Åpne Poor Sophie hjemmefra og se med en gang: **Har båten det bra?** Batteri, landstrøm,
-posisjon og når den sist ga lyd fra seg. Om bord skal samme side vise vind, dybde og fart.
+## The goal
 
-## Slik henger det sammen
+Open Poor Sophie from home and see at once: **is the boat all right?** Battery, shore power, position and
+when it was last heard from. On board, the same page should show wind, depth and speed.
+
+## How it fits together
 
 ```
-Sensorer → Signal K på Cerbo GX ─┬─ liten plugin sender avlesninger → Poor Sophie → database
-                                 └─ direkte via Tailscale → dashbordet (live, fase 4)
+Cerbo GX ──── VRM portal ◄── read by Poor Sophie ──────► /monitor, /boats/:id/sensors
+Raspberry Pi ─ pushes its screens ─► Poor Sophie ─► database ─► /skjerm
+Sensors → Signal K on the Cerbo ─┬─ small plugin pushes readings (not installed) → Poor Sophie → database
+                                 └─ directly over Tailscale → the dashboard (live, phase 4)
 ```
 
-Båten ringer alltid ut til Poor Sophie. Ingenting på internett kan ringe inn til båten.
+The boat always calls out. Nothing on the internet can call in to the boat.
 
-## To valg som avviker fra notatene
+## Two choices that differ from the first notes
 
-### 1. Båten sender sjelden i havn og ofte underveis
+### 1. The boat sends rarely in harbour and often under way
 
-| Situasjon | Avlesning sendes |
+| Situation | A reading is sent |
 |---|---|
-| Underveis (over 0,5 knop i noen minutter) | hvert 30. sekund |
-| I havn | hvert 30. minutt |
+| Under way (above 0.5 knots for a few minutes) | every 30 seconds |
+| In harbour | every 30 minutes |
 
-**Hvorfor:** Neon-databasen sovner etter 5 minutter uten bruk, og teller bare tiden den er våken.
-Hvert 30. sekund døgnet rundt holder den våken hele tiden.
+**Why:** the Neon database goes to sleep after 5 minutes without use, and only the time it is awake counts.
+Every 30 seconds around the clock would keep it awake all the time.
 
-| Måte | Databasebruk per måned | Neon Free (100 CU-timer) |
+| Approach | Database use per month | Neon Free (100 CU-hours) |
 |---|---|---|
-| Hvert 30. sekund hele tiden | ca. 183 CU-timer | Brukt opp etter ca. 17 dager |
-| Forslaget, med 100 timer underveis | ca. 55 CU-timer | Holder, med plass til resten av appen |
+| Every 30 seconds all the time | about 183 CU-hours | Used up after about 17 days |
+| This plan, with 100 hours under way | about 55 CU-hours | Enough, with room for the rest of the app |
 
-Går kvoten tom, stopper **hele** Poor Sophie til neste måned, ikke bare dashbordet. På Neon Launch
-ville konstant sending kostet rundt 19 dollar i måneden. Tallene forutsetter minste
-databasestørrelse (0,25 CU). Hvilken Neon-plan vi har, må sjekkes før fase 2.
+If the quota runs out, **all** of Poor Sophie stops until the next month, not just the dashboard. We are on
+Neon Free (checked 31 December 2026). On Neon Launch, sending constantly would cost around 19 dollars a month.
+The numbers assume the smallest database size (0.25 CU).
 
-### 2. En Signal K-plugin sender dataene, ikke Node-RED
+The screens from the Raspberry Pi follow the same idea: every minute under way, every 30 minutes in harbour.
+They were not part of the table above, so watch the quota on longer trips.
 
-Victron fraråder å kjøre Signal K og Node-RED samtidig på en GX-enhet, fordi den kan bli ustabil.
-En liten plugin i Signal K gjør samme jobb uten et ekstra program. Den bare leser, og kan ikke
-styre noe på båten.
+### 2. A Signal K plugin sends the data, not Node-RED
 
-## Dashbordet
+Victron advises against running Signal K and Node-RED at the same time on a GX device, because it can become
+unstable. A small plugin in Signal K does the same job without another program. It only reads, and can't
+control anything on the boat.
 
-Ny side på `/boats/:id/sensors`, med en «Sensorer»-knapp på båtsiden. Bare eieren ser den, også når
-båten er offentlig, fordi posisjonen viser hvor båten er og om noen er om bord.
+## The dashboard
 
-Rekkefølge på siden, det viktigste først:
+The page is at `/boats/:id/sensors`, with a "Sensors" button on the boat page. Only the owner sees it, also
+when the boat is public, because the position shows where the boat is and whether anyone is on board.
 
-1. **Status:** «Sist hørt fra for 12 min siden», tydelig merket når dataene er gamle.
-2. **Strøm:** batteri i prosent, spenning, lading eller forbruk, sol og landstrøm.
-3. **Posisjon:** lite kart og koordinater.
-4. **Vind:** sann og tilsynelatende, styrke og vinkel.
-5. **Sjø og fart:** dybde, sjøtemperatur, fart over grunn og gjennom vann, kurs.
-6. **Tanker:** nivå i prosent.
+Order on the page, most important first:
 
-Regler:
-- En sensor som mangler, vises som «–», aldri som 0. Null meter dybde og «ingen data» er ikke det samme.
-- Dybden er målt fra giveren, ikke fra kjølen eller overflaten. Det skal stå på siden.
-- Norsk og engelsk tekst, lyst og mørkt tema, og lesbart på telefon i cockpit.
-- Båndfargene brukes ikke her. De er bare for kvalmeindeksen.
+1. **Status:** "Last heard from 12 min ago", clearly marked when the data is old.
+2. **Power:** battery percentage, voltage, charging or consumption, solar and shore power.
+3. **Indoor climate:** temperature and humidity on board (added 25 December 2026).
+4. **Position:** a small map and coordinates.
+5. **Wind:** true and apparent, strength and angle.
+6. **Sea and speed:** depth, sea temperature, speed over ground and through water, course.
+7. **Tanks:** level in percent.
 
-Dashbordet er til informasjon. Det erstatter ikke instrumentene om bord.
+Rules:
+- A missing sensor is shown as "–", never as 0. Zero metres of depth and "no data" are not the same thing.
+- Depth is measured from the transducer, not from the keel or the surface. The page must say so.
+- Norwegian and English text, light and dark theme, readable on a phone in the cockpit.
+- The band colours are not used here. They are only for the seasickness index.
 
-## Fasene
+The dashboard is for information. It does not replace the instruments on board.
 
-Hver fase er nyttig alene og kan legges ut for seg.
+## The phases
 
-### Fase 1 – Dashbord med testdata (ferdig 18. desember 2026)
-- Tabellen `sensor_readings`: båt, tidspunkt for avlesningen, tidspunkt mottatt og verdiene som JSON i
-  SI-enheter, slik Signal K leverer dem. Én avlesning per båt og tidspunkt, så noe som sendes to
-  ganger ikke lagres dobbelt.
-- `POST /api/sensors/ingest`: tar imot én eller flere avlesninger. Krever hemmelig nøkkel, som
-  `routes/watches.js` gjør i dag. Ukjente felter og umulige verdier avvises.
-- `GET /api/boats/:boatId/sensors/latest`: siste avlesning, bare for eieren.
-- Siden `Sensors.jsx`, og omregning av enheter samlet i én fil med egne tester.
-- Et lite skript som later som det er båten. Det brukes bare lokalt, aldri mot den ekte databasen.
+Each phase is useful on its own and can be shipped separately.
 
-**Ferdig når:** testbåten sender data lokalt, siden viser riktige enheter, feil nøkkel blir avvist,
-og en annen bruker ikke får se dataene.
+### Phase 1: dashboard with test data (done 18 December 2026)
+- The table `sensor_readings`: boat, time of the reading, time received, and the values as JSON in SI units,
+  the way Signal K delivers them. One reading per boat and time, so something sent twice is stored once.
+- `POST /api/sensors/ingest`: takes one or more readings. Requires a secret key, like `routes/watches.js`.
+  Unknown fields and impossible values are rejected.
+- `GET /api/boats/:boatId/sensors/latest`: the latest reading, owner only.
+- The page `Sensors.jsx`, with all unit conversion in one file with its own tests.
+- A small script that pretends to be the boat. Used locally only, never against the real database.
 
-Lagt til 25. desember 2026: siden `/monitor` viser det samme for din båt, og temperatur og fukt fra
-RuuviTag tas imot. Signal K-stiene for RuuviTag er hentet fra Venus-pluginen og ikke sjekket på båten.
-`/monitor` har fire grupper: strøm, miljø, vær og seildata. De kan stå loddrett eller vannrett.
-Hver gruppe er delt i målt (fra båten) og prognose (Yr, og BarentsWatch for bølger og havstrøm når nøklene er lagt inn).
+**Done when:** the test boat sends data locally, the page shows the right units, a wrong key is rejected, and
+another user can't see the data.
 
-### Fase 2 – Koble på båten (krever del 1 av signalk-oppsett.md)
-**Status:** pluginen er bygd og prøvd mot en ekte Signal K-server på Macen. Den er ikke installert på
-Cerbo. Fremgangsmåte: [boat/signalk-poor-sophie](../boat/signalk-poor-sophie/README.md).
+Added 25 December 2026: `/monitor` shows the same for your boat, and temperature and humidity from RuuviTag
+are accepted. The Signal K paths for RuuviTag come from the Venus plugin and have not been checked on the boat.
+`/monitor` has four groups: power, environment, weather and sailing data. They can be stacked or side by side.
+Each group is split into measured (from the boat) and forecast (Yr, and BarentsWatch for waves and current when
+its keys are set).
 
-- Pluginen: samler verdiene, velger takt etter fart, og sender til Poor Sophie.
-- Mister båten nettet, lagrer pluginen avlesningene og sender dem når nettet er tilbake. Køen har en øvre grense.
-- Testes først mot Signal K på Macen, så på Cerbo.
-- De faktiske Signal K-stiene og batterinavnene leses av på båten og føres inn i `boat-sensors.md`.
+### Phase 2: connect the boat (needs part 1 of signalk-oppsett.md)
+**Status:** battery, solar, temperature and humidity come through VRM instead. What this phase would still add
+is wind, depth, speed, course, sea temperature, tanks and shore power. The plugin is built and has been tried against a real Signal K server on the Mac. It is
+not installed on the Cerbo. How to: [boat/signalk-poor-sophie](../boat/signalk-poor-sophie/README.md).
 
-**Ferdig når:** ekte tall står på dashbordet og stemmer med instrumentene om bord.
+- The plugin collects the values, picks its pace from the speed, and sends to Poor Sophie.
+- If the boat loses its network, the plugin stores the readings and sends them when it is back. The queue has an
+  upper limit.
+- Tested first against Signal K on the Mac, then on the Cerbo.
+- The actual Signal K paths and battery names are read off on the boat and entered in `boat-sensors.md`.
 
-### Fase 3 – Historikk
-- Grafer for batteri, vind og dybde: siste døgn, uke og måned.
-- Lange perioder hentes som gjennomsnitt, så siden er rask og databasen brukes lite.
+**Done when:** real numbers are on the dashboard and match the instruments on board.
 
-### Fase 4 – Live om bord (krever del 2 av signalk-oppsett.md)
-- Direkte forbindelse til Signal K når telefonen er på Tailscale. Ellers vises siste lagrede verdi.
-- Eget lesetoken for dashbordet, aldri admin-passordet.
-- Må testes tidlig: Chrome kan be om tillatelse før en nettside får kontakt med utstyr på et privat
-  nett. Vi vet ikke ennå om det gjelder Tailscale-adresser.
+### Phase 3: history
+- Graphs for battery, wind and depth: last day, week and month.
+- Long periods are fetched as averages, so the page is fast and the database is used little.
+- VRM readings are not stored today, so history needs either the plugin or stored VRM readings.
 
-### Fase 5 – Varsler
-- Push på telefonen ved lavt batteri, når landstrømmen faller ut, eller når båten har vært stille for lenge.
-  Appen har allerede push-varsler for rolige turer, så vi gjenbruker dem.
+### Phase 4: live on board (needs part 2 of signalk-oppsett.md)
+- A direct connection to Signal K when the phone is on Tailscale. Otherwise the last stored value is shown.
+- A separate read token for the dashboard, never the admin password.
+- Must be tested early: Chrome may ask for permission before a web page can reach devices on a private network.
+  We don't know yet whether that applies to Tailscale addresses.
 
-### Ikke med i denne planen
-- Styring av autopilot eller Victron. Dashbordet bare leser. Autopilot blir en egen plan, testet om
-  bord med p70 innen rekkevidde.
+### Phase 5: alerts
+- Push to the phone on low battery, when shore power drops out, or when the boat has been silent for too long.
+  The app already has push alerts for calm passages, so we reuse them.
 
-## Sikkerhet
-- Signal K åpnes aldri mot internett. Ingen Tailscale Funnel.
-- Signal K må være versjon 2.19.0 eller nyere. Eldre versjoner har en feil som kan lekke innloggingsnøkler.
-- `SENSOR_INGEST_SECRET` ligger i Vercel og i pluginens innstillinger på Cerbo, aldri i kode.
-- `SENSOR_BOAT_ID` ligger også i Vercel, så nøkkelen bare kan skrive til vår egen båt.
+### Not in this plan
+- Controlling the autopilot or Victron. The dashboard only reads. The autopilot gets its own plan, tested on
+  board with the p70 within reach.
 
-## Før vi kan gå videre
+## Security
+- Signal K is never opened to the internet. No Tailscale Funnel.
+- Signal K must be version 2.19.0 or newer. Older versions have a bug that can leak login keys.
+- `SENSOR_INGEST_SECRET` is in Vercel and in the plugin's settings on the Cerbo, never in code.
+- `SCREEN_INGEST_SECRET` is in Vercel and on the Raspberry Pi. It is a separate key, so either can be replaced alone.
+- `SENSOR_BOAT_ID` is also in Vercel, so the keys can only write to our own boat.
 
-| Hva | Hvem | Trengs til |
+## Before we can go on
+
+| What | Who | Needed for |
 |---|---|---|
-| Ja til ny tabell i databasen | Deg | Fase 1 i produksjon |
-| Sjekke hvilken Neon-plan vi har | Claude, med ditt ja | Fase 2 |
-| Del 1 av `signalk-oppsett.md`, om bord | Deg, ca. 20 min | Fase 2 |
-| Legge inn nøkkelen i Vercel og på Cerbo | Deg, med veiledning | Fase 2 |
-| Del 2 av `signalk-oppsett.md` (HTTPS) | Sammen | Fase 4 |
+| Part 1 of `signalk-oppsett.md`, on board | Tron, about 20 min | Phase 2 |
+| Put the key in Vercel and on the Cerbo | Tron, with guidance | Phase 2 |
+| Part 2 of `signalk-oppsett.md` (HTTPS) | Together | Phase 4 |
 
-## Kilder
-- [Neon: planer og priser](https://neon.com/docs/introduction/plans)
+## Sources
+- [Neon: plans and pricing](https://neon.com/docs/introduction/plans)
 - [Victron: Venus OS Large](https://www.victronenergy.com/live/venus-os:large)
-- [Signal K-feilen som er rettet i 2.19.0](https://osv.dev/vulnerability/GHSA-fq56-hvg6-wvm5)
-- [Chrome: tilgang til lokale nett](https://developer.chrome.com/blog/local-network-access)
+- [The Signal K bug fixed in 2.19.0](https://osv.dev/vulnerability/GHSA-fq56-hvg6-wvm5)
+- [Chrome: access to local networks](https://developer.chrome.com/blog/local-network-access)

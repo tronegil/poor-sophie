@@ -199,7 +199,7 @@ It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move 
 ### ✅ Phase 9 — A Front Page That Gets Seasick
 *The old one looked like every other landing page. This one lists.*
 
-> This is the seasickness index page. It was the front page until December 2026, when it moved to `/kvalmeindeks` and `/` became a plain page for Poor Sophie itself. Old share links still work.
+> This is the seasickness index page. It was the front page until December 2026, when it moved to `/kvalmeindeks` and `/` became the front page for Poor Sophie itself. Old share links still work.
 
 - **The scale is the hero** — the five bands, set big, each on a waterline in its band colour. *Blikkstille* sits level; every band after it heels further, until *Bli på land* has eight degrees of list. Hover a line and it rolls at its own amplitude (not with reduced motion on)
 - **Your passage on the scale** — when a passage is scored, a magenta buoy floats on its band's line (*Eksempelturen 5,9*, *Din tur 3,2*); tap it to jump to the full result. Coming back later, the last saved result shows as an outlined buoy until you recalculate
@@ -518,7 +518,7 @@ poor-sophie/
 - Documents are truncated per-item at 20,000 chars and total at 80,000 chars to stay well within Claude's context window
 
 **Frontend routing:**
-- `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the app does, login, and a link to the index; old share links (`/?r=…`) redirect to `/kvalmeindeks`
+- `/` — public front page for Poor Sophie (`pages/Home.jsx`): a sailboat and two links, your boats (through the login) and the seasickness score; old share links (`/?r=…`) redirect to `/kvalmeindeks`
 - `/kvalmeindeks` — public seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
 - `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/monitor`, `/skjerm`, `/settings`, `/admin` are behind `ProtectedRoute` as before
 - Unknown paths go to `/`

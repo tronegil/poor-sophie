@@ -31,6 +31,16 @@
   }
 }
 
+/* The boat on the front page (SailboatScene) rolls around its waterline. */
+.boat-roll {
+  transform-origin: 2000px 300px;
+  animation: boat-roll 7s ease-in-out infinite alternate;
+}
+@keyframes boat-roll {
+  from { transform: rotate(-1.5deg); }
+  to { transform: rotate(2.5deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }

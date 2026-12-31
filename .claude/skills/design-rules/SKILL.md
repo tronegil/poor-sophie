@@ -113,9 +113,10 @@ dark theme works for free.
 
 ## The public pages
 
-There are two public pages. `/` (`pages/Home.jsx`) presents the app in the
-ordinary design system, kept plain on purpose: text on `paper`, the `Wordmark`,
-one `deep` button, no hero surface, icons or cards.
+There are two public pages. `/` (`pages/Home.jsx`) is a drawing and three links
+in the ordinary design system: a sailboat (`components/brand/SailboatScene.jsx`)
+between `paper` sky and `deep` water, with the links in the water. No feature
+list and no cards.
 
 The seasickness index at `/kvalmeindeks` (`pages/Landing.jsx`) is the one that
 looks different. It has its own typography and layout, scoped under `.kv` in `pages/landing.css`: Schibsted Grotesk throughout, plain sentence-case

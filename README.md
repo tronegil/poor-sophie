@@ -256,7 +256,7 @@ Poor Sophie should look like a Norwegian sea chart: cool chart paper, deep navy 
 | **Frontend** | React 18, Vite, Tailwind CSS (sea-chart design tokens), Lucide icons, React Router v6, i18next (EN/NO) |
 | **Backend** | Node.js, Express, Passport.js (Google OAuth 2.0), JWT in httpOnly cookies |
 | **Database** | PostgreSQL — raw `pg` queries, no ORM (an ORM would hide the suffering) |
-| **AI** | Anthropic Claude API (`claude-sonnet-4-5`) |
+| **AI** | Anthropic Claude API (`claude-sonnet-5-6`) |
 | **Maps** | Leaflet + react-leaflet, Kartverket sea chart WMTS over OpenStreetMap, Kartverket place names (ws.geonorge.no) |
 | **Ocean data** | MET Norway wave models over OPeNDAP (thredds.met.no), api.met.no, Kartverket tidal API — all free, no keys |
 | **Tests** | `node --test` in `backend/`, fully offline (fake THREDDS server, in-memory database, VM-run service worker) |

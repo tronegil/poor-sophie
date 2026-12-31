@@ -11,11 +11,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - **Vibe mode: build it, test it, ship it.** When a change the user asked for is
   done, deploy it without asking: `npm test --prefix backend` (and
   `npm run build --prefix frontend` if the frontend changed), commit, push the
-  branch, open the PR, wait until every GitHub check is green
-  (`gh pr checks <nr> --watch`), `gh pr merge <nr> --squash`, and pull `main`
-  locally. Merging to `main` puts it live through Vercel. Then say in a line or
+  branch, open the PR, merge it at once with `gh pr merge <nr> --squash`
+  without waiting for the GitHub checks, and pull `main` locally. The full
+  tests run on `main` every night (`.github/workflows/tests.yml`); fix a red
+  night before new work. Merging to `main` puts it live through Vercel. Then say in a line or
   two what is live.
-  - Stop and tell the user if a test or check fails or there is a conflict;
+  - Stop and tell the user if a local test or build fails or there is a conflict;
     never merge past it.
   - "ikke deploy": stop at the pushed branch and show how to look at it.
   - "angre": revert the last deploy in a new PR and ship it the same way.
@@ -95,10 +96,11 @@ psql $DATABASE_URL -f backend/db/schema.sql
 4. Frontend `AuthContext` bootstraps by calling `GET /api/auth/me` on mount; loading state gates all protected routes via `ProtectedRoute`
 
 ### Frontend routing
-- `/` — public front page for Poor Sophie (`pages/Home.jsx`): what the boat app does, login, and a link to the index. Kept deliberately plain: text on `paper`, the `Wordmark`, one primary button, no hero surface or icons. Not the `.kv` look. A query with `r=` (a share link from before the index moved) redirects to `/kvalmeindeks` with the query kept.
+- `/` — public front page for Poor Sophie (`pages/Home.jsx`): a sailboat (`components/brand/SailboatScene.jsx`) and three links: Mine båter (`/dashboard`), Om bord (`/saildash`) and Kvalmescore (`/kvalmeindeks`). No feature list or cards. Not the `.kv` look. A query with `r=` (a share link from before the index moved) redirects to `/kvalmeindeks` with the query kept.
 - `/kvalmeindeks` — public seasickness index page (`pages/Landing.jsx`): the seasickness index for anonymous users, calls `POST /api/passage/score` and `/window` (no auth, IP rate-limited in `routes/publicPassage.js`). First visit with no saved route opens a scored example (`EXAMPLE_TRIP`, Tananger → Skudeneshavn). Its footer links back to `/`. It has its own look on top of the colour tokens — Schibsted Grotesk, plain labels, the tilting band scale (`components/landing/HeelScale.jsx`) as hero — all scoped under `.kv` in `pages/landing.css`; don't let it leak into the app.
 - `/login` — public, redirects to `/dashboard` if already authed
 - `/boats/public/:id` — public shareable boat view (no auth required)
+- `/saildash` — what comes from on board (`pages/Saildash.jsx`): the frame with tabs around the next two; the address itself opens `/monitor`
 - `/monitor` — the sensor readings of your own boat at a short address (`pages/Monitor.jsx` renders `Sensors` with `MonitorReadings`); `/skjerm` — the chart-table screens. Both behind login
 - Everything else — wrapped in `ProtectedRoute` → `NavLayout` (Navbar + `<Outlet>`)
 

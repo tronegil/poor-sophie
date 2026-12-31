@@ -97,3 +97,29 @@ test('values without maps keep the last maps, and old pictures are ignored', asy
   assert.equal(Buffer.from(await img.arrayBuffer()).at(-1), 2);
   assert.deepEqual(await (await push(body({ takenAt: at(5) }))).json(), { stored: false });
 });
+
+test('the place in the grid is kept when the Pi sends it, and refused outside the grid', () => {
+  const placed = (x, y) => parseScreen({ ...body(), screens: [{ navn: 'A', brikker: [{ ...brick(good[0]), x, y }] }] });
+  assert.deepEqual(placed(4, 7).data.screens[0].brikker[0], { k: 'soc', x: 4, y: 7, w: 2, h: 1, s: good[0] });
+  assert.ok(placed(12, 0).error);
+  assert.ok(placed(0, -1).error);
+});
+
+// The grid on the web page (frontend/src/components/screen/piLayout.js) must match brikker.py on the Pi.
+const layout = import(require('node:url').pathToFileURL(path.resolve(__dirname, '../../frontend/src/components/screen/piLayout.js')));
+
+test('bricks without a place get back the one they have on board', async () => {
+  const { place } = await layout;
+  const underWay = [[0, 0, 2, 1], [2, 0, 2, 1], [4, 0, 8, 8], [0, 1, 2, 1], [2, 1, 2, 1], [0, 2, 4, 5], [0, 7, 2, 1], [2, 7, 2, 1]];
+  const got = place(underWay.map(([, , w, h]) => ({ w, h })));
+  assert.deepEqual(got.map(b => [b.x, b.y, b.w, b.h]), underWay);
+  const sent = [{ x: 5, y: 3, w: 2, h: 1 }];
+  assert.deepEqual(place(sent), sent);
+  for (const odd of [{ w: 13, h: 1 }, { w: 1, h: 9 }, { w: 0, h: 0 }, { w: -1, h: 2 }]) assert.deepEqual(place([odd]), []);
+});
+
+test('pixels are the same as on the 1024 x 600 screen', async () => {
+  const { box } = await layout;
+  assert.deepEqual(box({ x: 4, y: 0, w: 8, h: 8 }), { x: 343, y: 2, w: 679, h: 580 });
+  assert.deepEqual(box({ x: 0, y: 0, w: 2, h: 1 }), { x: 2, y: 2, w: 167, h: 69 });
+});

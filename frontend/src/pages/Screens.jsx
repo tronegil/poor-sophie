@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { Radio, TriangleAlert } from 'lucide-react';
 import api from '../api/client';
 import Brick from '../components/screen/Brick';
+import PiScreen from '../components/screen/PiScreen';
 import { age } from '../components/sensors/units';
 import { numberLocale } from '../i18n/format';
 
@@ -16,6 +17,37 @@ async function newest(known) {
   const all = await Promise.all(ids.map(id => api.get(`/boats/${id}/screen`).then(res => ({ boatId: id, screen: res.data.screen }))));
   return all.filter(x => x.screen).sort((a, b) => Date.parse(b.screen.taken_at) - Date.parse(a.screen.taken_at))[0] ?? null;
 }
+
+// Room for the screens as they are on board. A phone held upright gets the
+// numbers laid out for its width instead, like the Pi's own page does.
+const WIDE = '(min-width: 640px)';
+function useWide() {
+  const [wide, setWide] = useState(() => window.matchMedia(WIDE).matches);
+  useEffect(() => {
+    const query = window.matchMedia(WIDE), change = () => setWide(query.matches);
+    query.addEventListener('change', change);
+    return () => query.removeEventListener('change', change);
+  }, []);
+  return wide;
+}
+
+// The three maps, loaded once for all the screens.
+function useMaps(boatId, version, on) {
+  const [images, setImages] = useState([]);
+  useEffect(() => {
+    if (!on || !boatId || !version) return undefined;
+    let current = true;
+    [0, 1, 2].forEach(n => {
+      const img = new Image();
+      img.onload = () => { if (current) setImages(all => Object.assign([...all], { [n]: img })); };
+      img.src = mapSrc(boatId, version, n);
+    });
+    return () => { current = false; };
+  }, [boatId, version, on]);
+  return useCallback(n => images[n], [images]);
+}
+
+const mapSrc = (boatId, version, n) => `/api/boats/${boatId}/screen/map/${n}?v=${Date.parse(version)}`;
 
 // /skjerm, inside Saildash: the same screens as at the chart table, as the Raspberry Pi last sent them.
 export default function Screens() {
@@ -43,14 +75,26 @@ export default function Screens() {
   const screens = found?.screen.data.screens ?? [];
   const current = screens[Math.min(tab, screens.length - 1)];
   const mapsAt = found?.screen.maps_at;
-  const mapUrl = mapsAt ? n => `/api/boats/${boatId}/screen/map/${n}?v=${Date.parse(mapsAt)}` : null;
+  const mapUrl = mapsAt ? n => mapSrc(boatId, mapsAt, n) : null;
+  const wide = useWide();
+  const mapImage = useMaps(boatId, mapsAt, wide);
 
   return (
-    <div className="mx-auto max-w-lg">
+    // Wider than the page around it when there is room, so the screens get their real 1024 pixels
+    <div className={wide ? 'relative left-1/2 w-[min(1024px,calc(100vw-2rem))] -translate-x-1/2' : 'mx-auto max-w-lg'}>
       {failed && <Notice icon={TriangleAlert} role="alert">{t('screen.failed')}</Notice>}
       {found === undefined && !failed && <p className="mt-4 text-ink-muted">{t('screen.loading')}</p>}
       {found === null && !failed && <Notice icon={Radio}>{t('screen.empty')}</Notice>}
-      {current && (
+      {current && wide && (
+        <>
+          <Status screen={found.screen} now={now} />
+          <div className="mt-4 space-y-6">
+            {screens.map((s, i) => <PiScreen key={i} screen={s} index={i} count={screens.length} mapImage={mapImage} now={now} />)}
+          </div>
+          <p className="mt-6 border-t border-line pt-5 text-sm text-ink-muted">{t('screen.asOnBoard')} {t('screen.disclaimer')}</p>
+        </>
+      )}
+      {current && !wide && (
         <>
           <Status screen={found.screen} now={now} />
           {screens.length > 1 && (

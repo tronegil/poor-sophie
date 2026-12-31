@@ -26,8 +26,12 @@ const KINDS = {
   bars: [str(60), listOf(24, tuple(str(4), num, num, num))],                // hour, wind, gust, direction
 };
 
+// The place in the Pi's 12 x 8 grid. A Pi that hasn't been updated leaves it out.
+const cell = max => v => v === undefined || (Number.isInteger(v) && v >= 0 && v < max);
+
 function goodBrick(b) {
   if (!b || typeof b !== 'object' || !str(20)(b.k) || !Number.isInteger(b.w) || !Number.isInteger(b.h) || !Array.isArray(b.s)) return false;
+  if (!cell(12)(b.x) || !cell(8)(b.y)) return false;
   const [kind, ...rest] = b.s;
   return Object.hasOwn(KINDS, kind) && tuple(...KINDS[kind])(rest);
 }
@@ -54,7 +58,7 @@ function parseScreen(body, now = Date.now()) {
   }
   return {
     takenAt: new Date(at).toISOString(),
-    data: { underWay: body.underWay === true, screens: screens.map(({ navn, brikker }) => ({ navn, brikker: brikker.map(({ k, w, h, s }) => ({ k, w, h, s })) })) },
+    data: { underWay: body.underWay === true, screens: screens.map(({ navn, brikker }) => ({ navn, brikker: brikker.map(({ k, x, y, w, h, s }) => ({ k, x, y, w, h, s })) })) },
     maps,
   };
 }

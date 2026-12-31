@@ -1,49 +1,55 @@
-# Signal K-plugin for Poor Sophie
+# Signal K plugin for Poor Sophie
 
-Leser målinger fra Signal K på Cerbo GX og sender dem til sensordashbordet. Den bare leser, og kan
-ikke styre noe på båten.
+Reads measurements from Signal K on the Cerbo GX and sends them to the sensor dashboard. It only reads, and
+can't control anything on the boat.
 
-- **Underveis:** hvert 30. sekund, når farten har vært over 0,5 knop i tre minutter.
-- **I havn:** hvert 30. minutt.
-- **Uten nett:** målingene legges i kø, opptil et døgn underveis, og sendes når nettet er tilbake.
-  Er køen full, forsvinner de eldste først.
-- **Sensor som er av:** verdier eldre enn to minutter sendes ikke, så dashbordet viser «–».
+- **Under way:** every 30 seconds, once the speed has been above 0.5 knots for three minutes.
+- **In harbour:** every 30 minutes.
+- **Without a network:** the readings are queued, up to a day's worth under way, and sent when the network is
+  back. When the queue is full, the oldest are dropped first.
+- **A sensor that is off:** values older than two minutes are not sent, so the dashboard shows "–".
 
-## Før du begynner
+Battery, solar, temperature and humidity already reach the dashboard through Victron's VRM portal. The plugin
+is needed for the rest: wind, depth, speed, course, sea temperature, tanks and shore power. See `docs/sensors-plan.md`.
 
-1. Del 1 av `docs/signalk-oppsett.md` er gjort, og Signal K er versjon 2.19.0 eller nyere.
-2. Lag en nøkkel på Macen med `openssl rand -hex 32`. Legg den i passordbehandleren, ikke i chat eller kode.
-3. Legg inn i Vercel (Settings → Environment Variables → Production), og deploy på nytt:
-   - `SENSOR_INGEST_SECRET`: nøkkelen
-   - `SENSOR_BOAT_ID`: id-en i adressen til båtsiden, `/boats/<id>`
+## Before you start
 
-## Installere på Cerbo
+1. Part 1 of `docs/signalk-oppsett.md` is done, and Signal K is version 2.19.0 or newer.
+2. Make a key on the Mac with `openssl rand -hex 32`. Put it in the password manager, not in chat or code.
+3. Add these in Vercel (Settings → Environment Variables → Production), and deploy again:
+   - `SENSOR_INGEST_SECRET`: the key
+   - `SENSOR_BOAT_ID`: the id in the address of the boat page, `/boats/<id>`
 
-Ikke prøvd på Cerbo ennå. Sjekk mappen i steg 2 om bord før du kjører det.
+## Installing on the Cerbo
 
-1. På Macen, fra prosjektmappen:
+Not tried on the Cerbo yet. Check the folder in step 2 on board before you run it.
+
+1. On the Mac, from the project folder:
    ```
    npm pack ./boat/signalk-poor-sophie
-   scp signalk-poor-sophie-1.0.0.tgz root@<cerbo-navn>:/data/
+   scp signalk-poor-sophie-1.0.0.tgz root@<cerbo-name>:/data/
    ```
-2. På Cerbo, i mappen der Signal K har innstillingene sine (vanligvis `/data/conf/signalk`):
+2. On the Cerbo, in the folder where Signal K keeps its settings (usually `/data/conf/signalk`):
    ```
    npm install /data/signalk-poor-sophie-1.0.0.tgz
    ```
-3. Start Signal K på nytt fra adminsiden: Server → Restart.
-4. Gå til Server → Plugin Config → Poor Sophie. Lim inn nøkkelen, slå på og lagre.
+3. Restart Signal K from the admin page: Server → Restart.
+4. Go to Server → Plugin Config → Poor Sophie. Paste the key, enable and save.
 
-Etter et halvt minutt skal det stå «Sist sendt …» under pluginen, og tallene skal være på dashbordet.
+After half a minute it should say «Sist sendt …» (last sent) under the plugin, and the numbers should be on the
+dashboard.
 
-## Hvis det ikke virker
+## If it doesn't work
 
-| Meldingen i Signal K | Betyr |
+The plugin's messages are in Norwegian.
+
+| Message in Signal K | Means |
 |---|---|
-| Feil nøkkel (401) | Nøkkelen er ikke den samme i Vercel og i pluginen |
-| Mottaket er ikke slått på (503) | En av verdiene mangler i Vercel, eller du må deploye på nytt |
-| Ingen kontakt | Båten har ikke nett. Målingene venter i køen |
-| Ingen ferske målinger i Signal K | Signal K får ikke data fra NMEA 2000 eller Victron |
+| «feil nøkkel (401)» | The key is not the same in Vercel and in the plugin |
+| «mottaket er ikke slått på (503)» | One of the values is missing in Vercel, or you need to deploy again |
+| «ingen kontakt» | The boat has no network. The readings wait in the queue |
+| «Ingen ferske målinger …» | Signal K gets no data from NMEA 2000 or Victron |
 
-Landstrøm vises bare hvis båten har en Victron-inverter/lader som forteller hvor strømmen kommer fra.
+Shore power is only shown if the boat has a Victron inverter/charger that reports where the power comes from.
 
-Testene ligger i `backend/test/boatPlugin.test.js` og kjøres med `npm test --prefix backend`.
+The tests are in `backend/test/boatPlugin.test.js` and run with `npm test --prefix backend`.

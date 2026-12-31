@@ -41,7 +41,7 @@ function Num({ s: [, label, sent, unit, note, tone], k, w, h, now }) {
       </div>
       {(note || tone) && (
         <div className="flex items-center gap-1 text-xs leading-tight text-ink-muted">
-          {tone && <Warning size={14} strokeWidth={1.75} className={`shrink-0 ${tone === 'red' ? 'text-band-ashore' : 'text-ink'}`} aria-hidden="true" />}
+          {tone && <Warning size={14} strokeWidth={1.75} className="shrink-0 text-ink" aria-hidden="true" />}
           {tone && <span className="sr-only">{t(`screen.tone.${tone}`)}</span>}
           {note}
         </div>

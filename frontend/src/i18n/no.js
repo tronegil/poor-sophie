@@ -163,8 +163,6 @@ export default {
     },
   },
   passage: {
-    title: 'Kvalmescore',
-    subtitle: 'Klikk i kartet for å tegne overfarten. Varselet følger båten langs ruten.',
     departure: 'Avgang',
     speed: 'Fart (knop)',
     calculate: 'Beregn',
@@ -487,6 +485,7 @@ export default {
     example: 'Kartet viser et eksempel: kryssingen av Boknafjorden fra Tananger til Skudeneshavn, med avgang neste hele time.',
     drawOwn: 'Tøm kartet og tegn din egen',
     customBoat: 'Annen båt',
+    boatTypes: 'Båttyper',
     howTitle: 'Slik regnes det ut',
     how: [
       { h: 'Sjøen langs ruten din', p: 'Ikke ett varsel for ett punkt: ruten deles opp, og bølgene leses for det nøyaktige tidspunktet båten er på hver bit — høyde, periode, retning, dønning, vind og strøm.' },

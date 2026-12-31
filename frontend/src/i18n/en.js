@@ -163,8 +163,6 @@ export default {
     },
   },
   passage: {
-    title: 'Seasickness Score',
-    subtitle: 'Click the chart to plot your passage. The forecast follows the boat along the route.',
     departure: 'Departure',
     speed: 'Speed (kn)',
     calculate: 'Calculate',
@@ -487,6 +485,7 @@ export default {
     example: 'The chart shows an example: the Boknafjorden crossing from Tananger to Skudeneshavn, leaving at the next full hour.',
     drawOwn: 'Clear the chart and draw your own',
     customBoat: 'Other boat',
+    boatTypes: 'Boat types',
     howTitle: 'How it’s worked out',
     how: [
       { h: 'The sea along your route', p: 'Not one forecast for one spot: the route is split into segments and the waves are read for the exact time your boat will be at each one — height, period, direction, swell, wind and current.' },

@@ -43,7 +43,6 @@ export default {
     keelType: 'Kjøl',
     hull: { monohull: 'Enskrog', catamaran: 'Katamaran', trimaran: 'Trimaran' },
     keel: { fin: 'Finnekjøl', long: 'Langkjøl', bilge: 'Dobbeltkjøl', lifting: 'Løftekjøl', centerboard: 'Senkekjøl' },
-    passage: 'Kvalmescore',
   },
   settings: {
     title: 'Innstillinger',

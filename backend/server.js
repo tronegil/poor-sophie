@@ -39,6 +39,7 @@ const tripRoutes = require('./src/routes/trips');
 const pushRoutes = require('./src/routes/push');
 const watchRoutes = require('./src/routes/watches');
 const sensorRoutes = require('./src/routes/sensors');
+const screenRoutes = require('./src/routes/screen');
 const forecastRoutes = require('./src/routes/forecast');
 
 const app = express();
@@ -56,6 +57,7 @@ app.use((req, _res, next) => {
 
 // Readings pushed from the boat. First, so its key is checked before any body is read.
 app.use('/sensors', sensorRoutes.ingest);
+app.use('/screen', screenRoutes.ingest);
 
 app.use(express.json({ limit: '25mb' }));
 app.use(express.urlencoded({ limit: '25mb', extended: true }));
@@ -74,6 +76,7 @@ app.use('/boats/:boatId/chat', chatRoutes);
 app.use('/boats/:boatId/passage', passageRoutes);
 app.use('/boats/:boatId/trips', tripRoutes);
 app.use('/boats/:boatId/sensors', sensorRoutes.boatSensors);
+app.use('/boats/:boatId/screen', screenRoutes.boatScreen);
 app.use('/boats/:boatId/forecast', forecastRoutes);
 app.use('/passage', publicPassageRoutes); // public, no auth — landing page
 app.use('/places', placeRoutes);          // public place-name search for the map

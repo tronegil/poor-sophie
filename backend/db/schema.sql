@@ -136,3 +136,14 @@ CREATE TABLE IF NOT EXISTS sensor_readings (
   data        JSONB NOT NULL,
   PRIMARY KEY (boat_id, taken_at)   -- a reading sent twice is stored once
 );
+
+-- /skjerm: the latest picture of the screens at the chart table, pushed by the Raspberry Pi.
+-- One row per boat, overwritten each time; no history. Maps are JPEG, sent less often than the values.
+CREATE TABLE IF NOT EXISTS boat_screens (
+  boat_id     UUID PRIMARY KEY REFERENCES boats(id) ON DELETE CASCADE,
+  taken_at    TIMESTAMPTZ NOT NULL,
+  received_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  data        JSONB NOT NULL,
+  maps        BYTEA[],
+  maps_at     TIMESTAMPTZ
+);

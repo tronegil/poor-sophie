@@ -349,6 +349,7 @@ All offline: the wave model reads run against a fake THREDDS server, the saved-p
 | `VAPID_SUBJECT` | `mailto:you@example.com` | Contact for push services (optional; defaults to the repo URL) |
 | `WATCH_CRON_SECRET` | `some-long-random-string` | Guards `POST /api/watches/run`; the scheduled GitHub Action sends it as a Bearer token |
 | `SENSOR_INGEST_SECRET` | `some-long-random-string` | Guards `POST /api/sensors/ingest`; the boat sends it as a Bearer token (`openssl rand -hex 32`) |
+| `SCREEN_INGEST_SECRET` | `another-long-random-string` | Guards `POST /api/screen/ingest`; the Raspberry Pi at the chart table sends it as a Bearer token. Needs `SENSOR_BOAT_ID` too |
 | `SENSOR_BOAT_ID` | `0b9c…` (UUID) | The one boat the sensor key may write to: the id in the boat page's address |
 | `VRM_ACCESS_TOKEN`, `VRM_INSTALLATION_ID` | from vrm.victronenergy.com/access-tokens, and the number in the installation's address | Battery, temperature, humidity and sun from Victron's VRM portal, shown for the boat in `SENSOR_BOAT_ID` (optional; read-only) |
 | `BARENTSWATCH_CLIENT_ID`, `BARENTSWATCH_CLIENT_SECRET` | from Min side on barentswatch.no | Waves and current on `/monitor` (optional; without them MET Norway's ocean forecast is used) |
@@ -430,6 +431,7 @@ psql $DATABASE_URL -f backend/db/schema.sql
 | `chat_messages` | Gunnar's conversation history, per user per boat |
 | `trips` | Saved passages per boat: name, waypoints, speed, crew — and the calm-passage alert (`watch_threshold`, when it was last checked and which departure was last announced) |
 | `push_subscriptions` | One row per device that allowed alerts (Web Push endpoint + keys) |
+| `boat_screens` | The latest screens from the Raspberry Pi, one row per boat, overwritten each time. Shown on `/skjerm`, owner only |
 
 ---
 
@@ -522,6 +524,8 @@ poor-sophie/
 | `GET /api/push/public-key`, `POST/DELETE /api/push/subscriptions` | public / signed in | Web Push key (503 until configured) and this device's subscription |
 | `POST /api/watches/run` | scheduler (Bearer `WATCH_CRON_SECRET`) | Check all watched passages and send alerts |
 | `POST /api/sensors/ingest` | the boat (Bearer `SENSOR_INGEST_SECRET`) | Store 1–200 sensor readings, `{ readings: [{ takenAt, values }] }`, Signal K paths in SI units |
+| `POST /api/screen/ingest` | the Raspberry Pi (Bearer `SCREEN_INGEST_SECRET`) | Replace the stored screens, `{ takenAt, underWay, screens, maps? }`; without `maps` the stored maps are kept |
+| `GET /api/boats/:id/screen`, `/screen/map/:n` | owner only | The latest screens, and map 0–2 as JPEG |
 | `GET /api/boats/:id/sensors/latest` | owner, also for public boats | The newest sensor reading, from VRM or sent by the boat, or `null`; 502 when VRM is down and nothing is stored |
 | `GET /api/boats/:id/forecast` | owner, also for public boats | Yr and BarentsWatch now, +6 h and +24 h, for the boat's last position; `?lat=&lon=` is used until it has sent one |
 

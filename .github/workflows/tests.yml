@@ -1,20 +1,15 @@
-# Runs the backend tests and builds the frontend on every pull request and on
-# every push to main. The tests are offline: no secrets or database needed.
+# Runs the backend tests and builds the frontend every night on main, so nobody
+# waits for them during the day. Run it by hand from Actions → Tests → Run
+# workflow. The tests are offline: no secrets or database needed.
 name: Tests
 
 on:
-  pull_request:
-  push:
-    branches: [main]
+  schedule:
+    - cron: '17 2 * * *' # UTC: 03:17 in Norway in winter, 04:17 in summer
   workflow_dispatch:
 
 permissions:
   contents: read
-
-# A new push to the same pull request cancels the run it replaces.
-concurrency:
-  group: tests-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   backend:

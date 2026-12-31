@@ -370,6 +370,8 @@ export default {
     tone: { amber: 'Keep an eye on this', red: 'Critical' },
     level: { yellow: 'Yellow level', orange: 'Orange level', red: 'Red level' },
     disclaimer: 'The screens show what the Pi saw when it sent them. Not for navigation. Charts: Kartverket. Weather: MET Norway.',
+    asOnBoard: 'Shown as at the chart table, at 1024 × 600. Tap the chart for the next one.',
+    nextMap: 'Showing {{name}}. Tap for the next map',
   },
   monitor: {
     failed: 'Could not fetch your boat. Reload the page.',

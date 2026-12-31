@@ -370,6 +370,8 @@ export default {
     tone: { amber: 'Følg med', red: 'Kritisk' },
     level: { yellow: 'Gult nivå', orange: 'Oransje nivå', red: 'Rødt nivå' },
     disclaimer: 'Skjermene viser det Pi-en så da den sendte. Ikke til navigasjon. Kart: Kartverket. Vær: MET Norway.',
+    asOnBoard: 'Vist som ved kartbordet, i 1024 × 600. Trykk på kartet for neste kart.',
+    nextMap: 'Viser {{name}}. Trykk for neste kart',
   },
   monitor: {
     failed: 'Fikk ikke hentet båten. Last siden på nytt.',

@@ -49,14 +49,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 Two Claude projects have this repository connected. Tron decided this split so
 that two threads don't change the same app without knowing about each other:
 
-- **Toolkit and poor-sophie** makes every code change in `poor-sophie` and
+- **web prosjekt** makes every code change in `poor-sophie` and
   `toolkit`, including `/monitor` and the Signal K plugin in `boat/`.
 - **Båt prosjekt** owns what is mounted or runs on board, including the software
   on the Raspberry Pi. It says what the boat needs from the app, but does not
   change the code here.
 
 If you are working in Båt prosjekt and the boat needs a code change, don't make
-it: describe the need so it can be done in Toolkit and poor-sophie.
+it: describe the need so it can be done in web prosjekt.
 
 ## Commands
 

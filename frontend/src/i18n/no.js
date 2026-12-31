@@ -11,8 +11,6 @@ export default {
     signIn: 'Logg inn med Google',
   },
   dashboard: {
-    monitor: 'Monitor',
-    screens: 'Skjermer',
     myBoats: 'Mine båter',
     addBoat: 'Legg til båt',
     noBoats: 'Du har ikke lagt til noen båter ennå.',
@@ -356,8 +354,12 @@ export default {
       long_exposure: 'Lang eksponering — {{hours}} timer med dette',
     },
   },
+  saildash: {
+    pick: 'Velg visning',
+    monitor: 'Monitor',
+    screens: 'Skjermer',
+  },
   screen: {
-    title: 'Skjermene i båten',
     loading: 'Henter skjermene…',
     failed: 'Fikk ikke hentet skjermene. Vi prøver igjen om et minutt.',
     empty: 'Pi-en ved kartbordet har ikke sendt noe ennå.',

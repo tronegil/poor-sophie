@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import api from '../api/client';
-import { Activity, LayoutDashboard, Plus } from 'lucide-react';
+import { Activity, Plus } from 'lucide-react';
 import BoatCard from '../components/BoatCard';
 import ChartTile from '../components/brand/ChartTile';
 
@@ -31,22 +31,13 @@ export default function Dashboard() {
         <h1 className="text-3xl font-bold text-ink">{t('dashboard.myBoats')}</h1>
         <div className="flex flex-wrap items-center justify-end gap-2">
           {boats.length > 0 && (
-            <>
-              <Link
-                to="/monitor"
-                className="border border-line bg-surface text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-shallow transition-colors flex items-center gap-1.5"
-              >
-                <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
-                {t('dashboard.monitor')}
-              </Link>
-              <Link
-                to="/skjerm"
-                className="border border-line bg-surface text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-shallow transition-colors flex items-center gap-1.5"
-              >
-                <LayoutDashboard size={16} strokeWidth={1.75} aria-hidden="true" />
-                {t('dashboard.screens')}
-              </Link>
-            </>
+            <Link
+              to="/saildash"
+              className="border border-line bg-surface text-ink px-4 py-2.5 rounded-lg text-sm font-medium hover:bg-shallow transition-colors flex items-center gap-1.5"
+            >
+              <Activity size={16} strokeWidth={1.75} aria-hidden="true" />
+              Saildash
+            </Link>
           )}
           <Link
             to="/boats/new"

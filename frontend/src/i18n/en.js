@@ -11,8 +11,6 @@ export default {
     signIn: 'Sign in with Google',
   },
   dashboard: {
-    monitor: 'Monitor',
-    screens: 'Screens',
     myBoats: 'My Boats',
     addBoat: 'Add Boat',
     noBoats: "You haven't added any boats yet.",
@@ -356,8 +354,12 @@ export default {
       long_exposure: 'Long exposure — {{hours}} hours of it',
     },
   },
+  saildash: {
+    pick: 'Choose view',
+    monitor: 'Monitor',
+    screens: 'Screens',
+  },
   screen: {
-    title: 'The screens aboard',
     loading: 'Fetching the screens…',
     failed: 'Could not fetch the screens. We try again in a minute.',
     empty: 'The Pi at the chart table has not sent anything yet.',

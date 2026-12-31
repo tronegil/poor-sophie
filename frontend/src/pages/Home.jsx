@@ -7,10 +7,10 @@ import Wordmark from '../components/brand/Wordmark';
 
 export const INDEX_PATH = '/kvalmeindeks';
 
-// Signed out, /dashboard and /monitor send you to the login, which always lands on your boats.
+// Signed out, /dashboard and /saildash send you to the login, which always lands on your boats.
 const LINKS = [
   { key: 'boats', to: '/dashboard' },
-  { key: 'onboard', to: '/monitor' },
+  { key: 'onboard', to: '/saildash' },
   { key: 'score', to: INDEX_PATH },
 ];
 

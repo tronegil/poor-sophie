@@ -13,7 +13,7 @@ const REFRESH_MS = 60 * 1000;
 
 // Is the boat all right? The last reading it sent, most important first.
 // The boat comes from the address, except on /monitor, which passes it in
-// together with its own way of laying out the readings. `showEmpty` shows that
+// together with its own way of laying out the readings, and has its title from Saildash. `showEmpty` shows that
 // layout with dashes before the boat has sent anything.
 export default function Sensors({ boatId: given, layout: Layout = Readings, showEmpty = false }) {
   const { id } = useParams();
@@ -30,8 +30,9 @@ export default function Sensors({ boatId: given, layout: Layout = Readings, show
     .finally(() => setNow(Date.now())), [boatId]);
 
   useEffect(() => {
+    if (given) return; // no link back to the boat there
     api.get(`/boats/${boatId}`).then(res => setBoatName(res.data.name)).catch(() => {});
-  }, [boatId]);
+  }, [boatId, given]);
 
   // Refresh while someone is looking; a hidden tab must not keep the database awake.
   useEffect(() => {
@@ -44,8 +45,12 @@ export default function Sensors({ boatId: given, layout: Layout = Readings, show
 
   return (
     <div className="max-w-3xl mx-auto">
-      <Link to={`/boats/${boatId}`} className="inline-flex min-h-[44px] items-center text-sm text-magenta hover:underline">← {boatName || t('sensors.back')}</Link>
-      <h1 className="text-3xl font-bold text-ink">{t('sensors.title')}</h1>
+      {!given && (
+        <>
+          <Link to={`/boats/${boatId}`} className="inline-flex min-h-[44px] items-center text-sm text-magenta hover:underline">← {boatName || t('sensors.back')}</Link>
+          <h1 className="text-3xl font-bold text-ink">{t('sensors.title')}</h1>
+        </>
+      )}
 
       {problem && <Notice icon={TriangleAlert} role="alert">{t(`sensors.${problem}`)}</Notice>}
       {reading === undefined && !problem && <p className="mt-4 text-ink-muted">{t('sensors.loading')}</p>}

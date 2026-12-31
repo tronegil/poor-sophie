@@ -17,7 +17,7 @@ async function newest(known) {
   return all.filter(x => x.screen).sort((a, b) => Date.parse(b.screen.taken_at) - Date.parse(a.screen.taken_at))[0] ?? null;
 }
 
-// /skjerm: the same screens as at the chart table, as the Raspberry Pi last sent them.
+// /skjerm, inside Saildash: the same screens as at the chart table, as the Raspberry Pi last sent them.
 export default function Screens() {
   const { t } = useTranslation();
   const [found, setFound] = useState(undefined); // undefined = loading, null = nothing sent yet
@@ -47,7 +47,6 @@ export default function Screens() {
 
   return (
     <div className="mx-auto max-w-lg">
-      <h1 className="text-3xl font-bold text-ink">{t('screen.title')}</h1>
       {failed && <Notice icon={TriangleAlert} role="alert">{t('screen.failed')}</Notice>}
       {found === undefined && !failed && <p className="mt-4 text-ink-muted">{t('screen.loading')}</p>}
       {found === null && !failed && <Notice icon={Radio}>{t('screen.empty')}</Notice>}

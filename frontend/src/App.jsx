@@ -19,6 +19,7 @@ import Home from './pages/Home';
 import Sensors from './pages/Sensors';
 import Monitor from './pages/Monitor';
 import Screens from './pages/Screens';
+import Saildash from './pages/Saildash';
 
 // Leaflet is heavy; only load it when someone actually plans a passage
 const Passage = lazy(() => import('./pages/Passage'));
@@ -55,8 +56,11 @@ export default function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<NavLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
-              <Route path="/monitor" element={<Monitor />} />
-              <Route path="/skjerm" element={<ErrorBoundary><Screens /></ErrorBoundary>} />
+              <Route path="/saildash" element={<Navigate to="/monitor" replace />} />
+              <Route element={<Saildash />}>
+                <Route path="/monitor" element={<Monitor />} />
+                <Route path="/skjerm" element={<ErrorBoundary><Screens /></ErrorBoundary>} />
+              </Route>
               <Route path="/boats/new" element={<AddBoat />} />
               <Route path="/boats/:id" element={<BoatProfile />} />
               <Route path="/boats/:id/edit" element={<EditBoat />} />

@@ -215,6 +215,7 @@ It's an estimate, not a measurement. Forecasts are forecasts, no two hulls move 
 - **Sensor page** (`/boats/:id/sensors`) — the latest reading from on board, most important first: when the boat was last heard from, battery and solar, temperature on board, position, wind, depth and speed, tanks. A sensor that is missing shows *–*, never 0. Battery, solar, temperature and humidity come from Victron's VRM portal; wind, depth, speed, tanks and shore power are not connected yet
 - **Monitor** (`/monitor`) — the same readings for your boat at an address you can remember, in four groups: power, environment, weather and sailing data. Each shows what is measured on board and what is forecast now, in 6 hours and in 24 hours (Yr, with waves and current from BarentsWatch)
 - **Screens** (`/skjerm`) — the screens at the chart table, on your phone. The Raspberry Pi on board sends them every minute under way and every half hour in harbour
+- **Saildash** — one frame around Monitor and Screens, with a tab for each. "Om bord" on the front page opens it
 - **Owner only**, also when the boat is public: the position shows where the boat is and whether anyone is home
 
 The plan, and what comes next, is in [`docs/sensors-plan.md`](docs/sensors-plan.md).
@@ -520,7 +521,7 @@ poor-sophie/
 **Frontend routing:**
 - `/` — public front page for Poor Sophie (`pages/Home.jsx`): a sailboat and three links, your boats and the readings on board (both through the login) and the seasickness score; old share links (`/?r=…`) redirect to `/kvalmeindeks`
 - `/kvalmeindeks` — public seasickness index (no auth); reads a shared trip from the query string (`?r=…`), opens a scored example on a first visit
-- `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/monitor`, `/skjerm`, `/settings`, `/admin` are behind `ProtectedRoute` as before
+- `/login` — Google sign-in for Poor Sophie; `/dashboard`, `/boats/…`, `/saildash` (the frame around `/monitor` and `/skjerm`), `/settings`, `/admin` are behind `ProtectedRoute` as before
 - Unknown paths go to `/`
 
 **Seasickness score:**

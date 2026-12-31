@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { TriangleAlert } from 'lucide-react';
+import { OctagonAlert, TriangleAlert } from 'lucide-react';
 import { useFormat, numberLocale } from '../../i18n/format';
 
 // One brick from the screens at the chart table. The Raspberry Pi has already
@@ -16,15 +16,16 @@ export default function Brick({ brick, mapUrl, now }) {
 
 function Panel({ span = '', label, children }) {
   return (
-    <div className={`${span} flex min-h-[80px] flex-col justify-between gap-1 rounded-md border border-line bg-surface p-2.5`}>
-      {label && <h3 className="text-[13px] leading-tight text-ink-muted">{label}</h3>}
+    <div className={`${span} flex min-h-[80px] min-w-0 flex-col justify-between gap-1 rounded-md border border-line bg-surface p-2.5`}>
+      {label && <h3 className="break-words text-[13px] leading-tight text-ink-muted">{label}</h3>}
       {children}
     </div>
   );
 }
 
 function Num({ s: [, label, sent, unit, note, tone], k, w, h, now }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
+  const Warning = tone === 'red' ? OctagonAlert : TriangleAlert;
   const { time } = useFormat();
   // A clock from the boat would show when it last reported, so use the phone's own
   const value = k === 'klokke' ? time(now)
@@ -40,7 +41,9 @@ function Num({ s: [, label, sent, unit, note, tone], k, w, h, now }) {
       </div>
       {(note || tone) && (
         <div className="flex items-center gap-1 text-xs leading-tight text-ink-muted">
-          {tone && <TriangleAlert size={14} strokeWidth={1.75} className="shrink-0 text-ink" aria-hidden="true" />}{note}
+          {tone && <Warning size={14} strokeWidth={1.75} className={`shrink-0 ${tone === 'red' ? 'text-band-ashore' : 'text-ink'}`} aria-hidden="true" />}
+          {tone && <span className="sr-only">{t(`screen.tone.${tone}`)}</span>}
+          {note}
         </div>
       )}
     </Panel>
@@ -51,17 +54,17 @@ const LEVELS = { '#ffd400': 'yellow', '#ff8c00': 'orange', '#b3200e': 'red' };
 
 function Alert({ s: [, text, background] }) {
   const { t } = useTranslation();
-  const level = LEVELS[background];
+  const level = Object.hasOwn(LEVELS, background) && LEVELS[background];
   return (
     <div className={`${FULL} flex gap-2.5 rounded-md border border-line p-3 text-ink ${level ? 'bg-shallow font-semibold' : 'bg-surface'}`}>
       {level && <TriangleAlert size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />}
-      <p>{level && `${t(`screen.level.${level}`)}: `}{text}</p>
+      <p className="min-w-0 break-words">{level && `${t(`screen.level.${level}`)}: `}{text}</p>
     </div>
   );
 }
 
-const Text = ({ s: [, label, text] }) => <Panel span={FULL} label={label}><p className="text-ink">{text}</p></Panel>;
-const Note = ({ s: [, text] }) => <div className={`${FULL} whitespace-pre-wrap rounded-md bg-shallow p-3 font-medium text-ink`}>{text}</div>;
+const Text = ({ s: [, label, text] }) => <Panel span={FULL} label={label}><p className="break-words text-ink">{text}</p></Panel>;
+const Note = ({ s: [, text] }) => <div className={`${FULL} whitespace-pre-wrap break-words rounded-md bg-shallow p-3 font-medium text-ink`}>{text}</div>;
 
 function MapBrick({ s: [, fixed], mapUrl }) {
   const { t } = useTranslation();

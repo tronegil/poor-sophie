@@ -368,6 +368,7 @@ export default {
     noMap: 'The chart has not been sent yet.',
     mapAlt: 'Chart around the boat: {{name}}',
     map: { wind: 'Wind then', sea: 'Waves and current', wind6: '6 hours later' },
+    tone: { amber: 'Keep an eye on this', red: 'Critical' },
     level: { yellow: 'Yellow level', orange: 'Orange level', red: 'Red level' },
     disclaimer: 'The screens show what the Pi saw when it sent them. Not for navigation. Charts: Kartverket. Weather: MET Norway.',
   },

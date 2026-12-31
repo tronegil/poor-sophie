@@ -368,6 +368,7 @@ export default {
     noMap: 'Kartet er ikke sendt ennå.',
     mapAlt: 'Kart rundt båten: {{name}}',
     map: { wind: 'Vind da', sea: 'Bølger og strøm', wind6: '6 timer etter' },
+    tone: { amber: 'Følg med', red: 'Kritisk' },
     level: { yellow: 'Gult nivå', orange: 'Oransje nivå', red: 'Rødt nivå' },
     disclaimer: 'Skjermene viser det Pi-en så da den sendte. Ikke til navigasjon. Kart: Kartverket. Vær: MET Norway.',
   },

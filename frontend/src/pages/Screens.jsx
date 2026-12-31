@@ -48,7 +48,7 @@ export default function Screens() {
   return (
     <div className="mx-auto max-w-lg">
       <h1 className="text-3xl font-bold text-ink">{t('screen.title')}</h1>
-      {failed && <Notice icon={TriangleAlert} role="alert">{t('screen.failed')}</Notice>}
+      {failed && <Notice icon={TriangleAlert} iconClass="text-band-ashore" role="alert">{t('screen.failed')}</Notice>}
       {found === undefined && !failed && <p className="mt-4 text-ink-muted">{t('screen.loading')}</p>}
       {found === null && !failed && <Notice icon={Radio}>{t('screen.empty')}</Notice>}
       {current && (
@@ -74,10 +74,10 @@ export default function Screens() {
   );
 }
 
-function Notice({ icon: Icon, children, ...rest }) {
+function Notice({ icon: Icon, iconClass = '', children, ...rest }) {
   return (
     <div className="mt-4 flex gap-3 rounded-md border border-line bg-shallow px-4 py-3 text-ink" {...rest}>
-      <Icon size={20} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden="true" />
+      <Icon size={20} strokeWidth={1.75} className={`mt-0.5 shrink-0 ${iconClass}`} aria-hidden="true" />
       <div>{children}</div>
     </div>
   );

@@ -55,7 +55,7 @@ const get = (p, uid) => fetch(`${base}/boats/${p}`, uid ? { headers: { cookie: `
 
 test('every kind of brick is accepted, and odd shapes are refused', () => {
   assert.equal(parseScreen(body()).data.screens[0].brikker.length, good.length);
-  for (const s of [['nope'], ['constructor'], [], ['num', 'A', 5, '', '', ''], ['num', 'A', '5', '', '', 'pink'], ['map', 3], ['line', 'A', [[0, 'x']], '', 0, []], ['bars', 'V', 'x'], ['num', 'x'.repeat(61), '', '', '', '']]) {
+  for (const s of [['nope'], ['constructor'], [], ['num', 'A', 5, '', '', ''], ['num', 'A', '5', '', '', 'pink'], ['map', 3], ['line', 'A', [[0, 'x']], '', 0, []], ['line', 'A', [], '', 0, []], ['note', 'a\0b'], ['note', '\ud800'], ['bars', 'V', 'x'], ['num', 'x'.repeat(61), '', '', '', '']]) {
     assert.ok(parseScreen(body({}, [s])).error, JSON.stringify(s));
   }
   for (const b of [undefined, {}, body({ takenAt: 'x' }), body({ takenAt: at(-60) }), body({ screens: [] }), body({ screens: [null] }), body({ maps: ['a', 'b', 'c'] }), body({ maps: [jpeg(1)] })]) assert.ok(parseScreen(b).error);

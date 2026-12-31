@@ -3,9 +3,11 @@
 // it is. Anything that does not have the expected shape is refused, so the page
 // never has to guess.
 const MAX_AHEAD = 5 * 60 * 1000;
+const EARLIEST = Date.UTC(2020, 0, 1); // a Pi without a clock
 const MAX_MAP = 700 * 1024;
 
-const str = max => v => typeof v === 'string' && v.length <= max;
+// Postgres refuses NUL and half surrogate pairs in jsonb
+const str = max => v => typeof v === 'string' && v.length <= max && !v.includes('\0') && v.isWellFormed();
 const num = v => typeof v === 'number' && Number.isFinite(v);
 const listOf = (max, ok) => v => Array.isArray(v) && v.length <= max && v.every(ok);
 const tuple = (...oks) => v => Array.isArray(v) && v.length === oks.length && oks.every((ok, i) => ok(v[i]));
@@ -20,7 +22,7 @@ const KINDS = {
   map: [orNull(oneOf(0, 1, 2))],                                            // null = you choose
   rose: [str(60), num, str(10)],                                            // label, wind angle, speed
   list: [str(60), listOf(20, tuple(str(60), str(20)))],
-  line: [str(80), listOf(400, tuple(num, num)), str(10), orNull(num), listOf(6, tuple(num, str(8)))],
+  line: [str(80), v => listOf(400, tuple(num, num))(v) && v.length > 0, str(10), orNull(num), listOf(6, tuple(num, str(8)))],
   bars: [str(60), listOf(24, tuple(str(4), num, num, num))],                // hour, wind, gust, direction
 };
 
@@ -39,7 +41,7 @@ function parseMaps(maps) {
 
 function parseScreen(body, now = Date.now()) {
   const at = Date.parse(body?.takenAt);
-  if (!Number.isFinite(at) || at > now + MAX_AHEAD) return { error: 'Bad time' };
+  if (!Number.isFinite(at) || at < EARLIEST || at > now + MAX_AHEAD) return { error: 'Bad time' };
   const { screens } = body;
   if (!Array.isArray(screens) || !screens.length || screens.length > 12) return { error: 'Bad screens' };
   for (const s of screens) {
